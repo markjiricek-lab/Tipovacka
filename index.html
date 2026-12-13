@@ -1260,6 +1260,27 @@
           });
       }
 
+      function isFormulaOneLeague(league) {
+        if (!league || league.id === 'stock-car-2026') return false;
+        const series = String(league.series || '').trim().toLowerCase();
+        const name = String(league.name || '');
+        return league.id === 'f1-2027' || series === 'formula 1' || series === 'f1' || /\bf1\b/i.test(name);
+      }
+
+      function getHallOfFameEntries(league) {
+        const savedEntries = Array.isArray(league && league.hallOfFame) ? league.hallOfFame : [];
+        if (!externalHallOfFame || !isFormulaOneLeague(league)) return savedEntries;
+
+        const importedYears = {};
+        externalHallOfFame.forEach(function (entry) {
+          importedYears[String(Number(entry.year))] = true;
+        });
+        const additionalSavedEntries = savedEntries.filter(function (entry) {
+          return entry && !importedYears[String(Number(entry.year))];
+        });
+        return additionalSavedEntries.concat(externalHallOfFame);
+      }
+
       function saveLocalOnly() {
         const savedState = Object.assign({}, state, {
           session: Object.assign({}, state.session, { user: null })
@@ -2143,7 +2164,7 @@
       function updateHofChartInPlace(year, mode) {
         const league = getLeague();
         if (!league) return;
-        const entry = (league.hallOfFame || []).find(function (h) { return String(h.year) === String(year); });
+        const entry = getHallOfFameEntries(league).find(function (h) { return String(h.year) === String(year); });
         const box = document.getElementById('hofChart_' + year + '_' + mode);
         if (entry && box) {
           box.innerHTML = buildHofChartInnerHtml(entry, mode);
@@ -2561,10 +2582,8 @@
       }
 
       function renderHallOfFameTab(league) {
-        const admin = isLeagueAdmin(league) && !(league.id === 'f1-2027' && externalHallOfFame);
-        const hof = (league.id === 'f1-2027' && externalHallOfFame
-          ? externalHallOfFame
-          : (league.hallOfFame || [])).slice().sort(function (a, b) { return Number(b.year) - Number(a.year); });
+        const admin = isLeagueAdmin(league) && !(isFormulaOneLeague(league) && externalHallOfFame);
+        const hof = getHallOfFameEntries(league).slice().sort(function (a, b) { return Number(b.year) - Number(a.year); });
         const medals = {};
         hof.forEach(function (h) {
           function add(name, field) {
@@ -3385,7 +3404,7 @@
         if (act === 'hof-chart-nav' && league) {
           const year = btn.getAttribute('data-year');
           const mode = btn.getAttribute('data-mode');
-          const entry = (league.hallOfFame || []).find(function (h) { return String(h.year) === String(year); });
+          const entry = getHallOfFameEntries(league).find(function (h) { return String(h.year) === String(year); });
           if (!entry || !Array.isArray(entry.races) || !entry.races.length) return;
           const maxIdx = entry.races.length - 1;
           const key = year + '_' + mode;
