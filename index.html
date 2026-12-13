@@ -11,6 +11,10 @@
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="Tipovačka" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+  <link rel="icon" type="image/png" sizes="512x512" href="./icon-512.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
   <title>Tipovačka</title>
   <style>
     :root {
@@ -3772,6 +3776,7 @@
       // a bezpečné posunutí horní lišty pod překrytí iOS / Google Sites
       const isTouchDevice = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0);
       const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+      const isStandalone = navigator.standalone === true || (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);
       if (isTouchDevice) {
         document.body.classList.add('is-touch');
       }
@@ -3790,7 +3795,7 @@
         }
         const safePx = Math.min(32, Math.max(16, Math.ceil(16.5 / Math.max(0.5, effScale))));
         document.documentElement.style.setProperty('--input-fs', safePx + 'px');
-        const topGuard = Math.min(100, Math.max(76, Math.round(44 / Math.max(0.45, effScale))));
+        const topGuard = isStandalone ? 0 : Math.min(100, Math.max(76, Math.round(44 / Math.max(0.45, effScale))));
         document.documentElement.style.setProperty('--top-guard', topGuard + 'px');
       }
       syncSafeInputFontSize();
@@ -3842,6 +3847,13 @@
         initApp();
       }
     })();
+  </script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./sw.js').catch(function (error) {
+        console.error('Registrace Service Workeru selhala:', error);
+      });
+    }
   </script>
 </body>
 </html>
