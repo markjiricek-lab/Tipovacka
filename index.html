@@ -593,10 +593,25 @@
 
       const DB_KEY = 'tipovacka_db_v3';
       const DRIVE_URL_KEY = 'tipovacka_drive_url_v3';
+      const AUTH_USER_KEY = 'tipovacka_authenticated_user_v1';
       const MAREK_PW_RESET_KEY = 'marek_pw_reset_20261213';
 
       function safeGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
       function safeSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+      function safeSessionGet(k) { try { return sessionStorage.getItem(k); } catch (e) { return null; } }
+      function clearSavedUser() {
+        try { localStorage.removeItem(AUTH_USER_KEY); } catch (e) {}
+        try { sessionStorage.removeItem(AUTH_USER_KEY); } catch (e) {}
+      }
+      function saveAuthenticatedUser(userName, remember) {
+        clearSavedUser();
+        try {
+          (remember ? localStorage : sessionStorage).setItem(AUTH_USER_KEY, userName);
+          return true;
+        } catch (e) {
+          return false;
+        }
+      }
 
       function esc(s) {
         return String(s == null ? '' : s)
@@ -1169,7 +1184,23 @@
         return createDefaultState();
       })();
 
+      const previousSessionUser = state.session.user;
+      const savedUserName = safeGet(AUTH_USER_KEY) || safeSessionGet(AUTH_USER_KEY);
+      const savedUser = savedUserName && state.users.find(function (u) {
+        return normalizeNameKey(u.name) === normalizeNameKey(savedUserName);
+      });
+      state.session.user = savedUser ? savedUser.name : null;
+      if (state.session.user) {
+        state.session.leagueId = null;
+        state.session.tab = 'overview';
+      } else {
+        state.session.authTab = 'login';
+        clearSavedUser();
+      }
+      if (previousSessionUser) saveLocalOnly();
+
       let activeModal = null;
+      let rememberThisDevice = true;
       let logFilterUser = '';
       let logFilterAction = '';
       let pickerSearch = '';
@@ -1185,7 +1216,10 @@
       }
 
       function saveLocalOnly() {
-        safeSet(DB_KEY, JSON.stringify(state));
+        const savedState = Object.assign({}, state, {
+          session: Object.assign({}, state.session, { user: null })
+        });
+        safeSet(DB_KEY, JSON.stringify(savedState));
       }
 
       function toast(msg, kind) {
@@ -1246,13 +1280,18 @@
         return m + 'm ' + s + 's';
       }
 
-      function hasRaceResults(race) {
-        if (!race || !race.results) return false;
+      function hasRaceResults(league, race) {
+        if (!league || !race || !race.results) return false;
+        const cfg = (league.rules && league.rules.config) || {};
         const r = race.results;
-        return Boolean(
-          (Array.isArray(r.top) && r.top.some(Boolean)) ||
-          r.pole || r.fastestLap || r.pitStop || r.sprintPole || r.sprintWinner
-        );
+        const topN = cfg.topN || 10;
+        function isFilled(value) { return value != null && String(value).trim() !== ''; }
+        if (!Array.isArray(r.top) || r.top.length < topN || !r.top.slice(0, topN).every(isFilled)) return false;
+        if (cfg.hasPole && !isFilled(r.pole)) return false;
+        if (cfg.hasFastestLap && !isFilled(r.fastestLap)) return false;
+        if (cfg.hasPitStop && !isFilled(r.pitStop)) return false;
+        if (cfg.hasSprint && race.isSprint && (!isFilled(r.sprintPole) || !isFilled(r.sprintWinner))) return false;
+        return true;
       }
 
       function maxPointsForRace(league, race) {
@@ -1270,7 +1309,7 @@
       }
 
       function scoreTip(league, race, tip) {
-        if (!race || !hasRaceResults(race) || !tip) return 0;
+        if (!race || !hasRaceResults(league, race) || !tip) return 0;
         const cfg = (league.rules && league.rules.config) || {};
         const sc = (league.rules && league.rules.scoring) || {};
         const topN = cfg.topN || 10;
@@ -1333,7 +1372,7 @@
       }
 
       function computeStandings(league) {
-        const evaluatedRaces = (league.races || []).filter(hasRaceResults);
+        const evaluatedRaces = (league.races || []).filter(function (race) { return hasRaceResults(league, race); });
         const members = (league.members || []).slice();
         const stats = {};
         members.forEach(function (m, idx) {
@@ -1384,7 +1423,7 @@
           return a.name.localeCompare(b.name, 'cs');
         });
 
-        const remainingRaces = (league.races || []).filter(function (r) { return !hasRaceResults(r); });
+        const remainingRaces = (league.races || []).filter(function (r) { return !hasRaceResults(league, r); });
         const maxRemainingPts = remainingRaces.reduce(function (sum, r) { return sum + maxPointsForRace(league, r); }, 0);
 
         return { rows: rows, evaluatedRaces: evaluatedRaces, remainingRaces: remainingRaces, maxRemainingPts: maxRemainingPts };
@@ -1426,7 +1465,7 @@
           const topN = cfg.topN || 10;
 
           (league.races || []).forEach(function (race) {
-            if (!hasAnyTipsInRace(league, race) && !hasRaceResults(race)) return;
+            if (!hasAnyTipsInRace(league, race) && !hasRaceResults(league, race)) return;
             raceBlocks += 1;
 
             const rTips = (league.tips && league.tips[race.id]) || {};
@@ -1435,7 +1474,7 @@
             Object.keys(rTips).forEach(function (m) { playersSet[m] = true; });
             const players = Object.keys(playersSet);
             const res = race.results || emptyRaceRes(topN);
-            const evaluated = hasRaceResults(race);
+            const evaluated = hasRaceResults(league, race);
 
             allRows.push([
               league.name + ' | R' + race.round + ' ' + (race.country || 'GP') + ' — ' + race.name,
@@ -2111,6 +2150,10 @@
                 '<form id="loginForm">' +
                   '<div class="field"><label>Jméno</label><input id="loginName" autocomplete="username" /></div>' +
                   '<div class="field"><label>Heslo</label><input id="loginPw" type="password" autocomplete="current-password" /></div>' +
+                  '<label style="display:flex;align-items:flex-start;gap:8px;margin:2px 0 12px;color:var(--muted);font-size:12px;line-height:1.4;cursor:pointer">' +
+                    '<input id="rememberDevice" type="checkbox"' + (rememberThisDevice ? ' checked' : '') + ' style="margin-top:2px;flex-shrink:0" />' +
+                    '<span>Zapamatuj si toto zařízení pro budoucí přihlášení</span>' +
+                  '</label>' +
                   '<button id="loginSubmitBtn" type="submit" class="btn btn-primary" style="width:100%;margin-top:4px">Přihlásit se</button>' +
                 '</form>'
               ) : (
@@ -2410,7 +2453,7 @@
         const topN = cfg.topN || 10;
         const rTips = league.tips[race.id] || {};
         const res = race.results || emptyRaceRes(topN);
-        const evaluated = hasRaceResults(race);
+        const evaluated = hasRaceResults(league, race);
         const members = league.members || [];
 
         function formatCompareVal(val, isTeam) {
@@ -3081,7 +3124,12 @@
 
             user.lastLoginAt = new Date().toISOString();
             state.session.user = user.name;
-            if (!state.session.leagueId && state.leagues[0]) state.session.leagueId = state.leagues[0].id;
+            state.session.leagueId = null;
+            state.session.tab = 'overview';
+            const rememberEl = document.getElementById('rememberDevice');
+            if (!saveAuthenticatedUser(user.name, rememberEl ? rememberEl.checked : rememberThisDevice)) {
+              toast('Přihlášení proběhlo, ale zapamatování zařízení se nepodařilo uložit.', 'err');
+            }
             recordAndSave('LOGIN', 'Přihlášení do aplikace', '-', user.name);
             toast('Vítej zpět, ' + user.name + '!');
             render();
@@ -3142,7 +3190,11 @@
             }
 
             state.session.user = nameInput;
+            state.session.leagueId = null;
             state.session.tab = 'overview';
+            if (!saveAuthenticatedUser(nameInput, rememberThisDevice)) {
+              toast('Účet byl vytvořen, ale zapamatování zařízení se nepodařilo uložit.', 'err');
+            }
             recordAndSave('REGISTER', 'Nový účet' + (joinedLeague ? ' (liga ' + joinedLeague.name + ')' : ''), joinedLeague ? joinedLeague.name : '-', nameInput);
             toast('Účet ' + nameInput + ' byl vytvořen.');
             render();
@@ -3157,6 +3209,9 @@
       });
 
       document.addEventListener('change', function (e) {
+        if (e.target && e.target.id === 'rememberDevice') {
+          rememberThisDevice = e.target.checked;
+        }
         const ch = e.target.getAttribute('data-change');
         if (!ch) return;
         const league = getLeague();
@@ -3210,7 +3265,9 @@
         if (act === 'logout') {
           const who = state.session.user;
           recordAndSave('LOGOUT', 'Odhlášení', '-', who);
+          clearSavedUser();
           state.session.user = null;
+          state.session.authTab = 'login';
           activeModal = null;
           saveLocalOnly();
           render();
