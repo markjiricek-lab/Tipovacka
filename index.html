@@ -278,6 +278,14 @@
       padding-top: 14px;
       border-top: 1px solid var(--border);
     }
+    .podium-grid.hof-podium-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+    .hof-podium-grid .podium-card { min-width: 0; padding: 10px 6px; }
+    .hof-podium-name { overflow-wrap: anywhere; font-size: 15px; font-weight: 900; margin-top: 4px; }
+    @media (max-width: 640px) {
+      .hof-podium-grid { gap: 5px; }
+      .hof-podium-grid .podium-card { padding: 8px 4px; }
+      .hof-podium-name { font-size: 12px; }
+    }
 
     /* Auth */
     .auth-wrap {
@@ -884,51 +892,24 @@
         };
       }
 
-      const HOF_2026_RACES = [
-        'Austrálie', 'Čína', 'Japonsko', 'Miami', 'Kanada', 'Monako',
-        'Barcelona', 'Rakousko', 'Velká Británie', 'Belgie', 'Maďarsko',
-        'Nizozemsko', 'Itálie', 'Španělsko', 'Ázerbajdžán', 'Bahrajn (MAL)',
-        'Singapur', 'USA', 'Mexiko', 'São Paulo', 'Las Vegas', 'Katar', 'Abu Zabí'
-      ];
-
-      const HOF_2026_STANDINGS = [
-        { name: 'Adam', total: 81, golds: 5, cumPoints: [4, 7, 12, 12, 20, 21, 23, 24, 26, 28, 30, 32, 34, 41, 44, 48, 51, 59, 59, 64, 68, 77, 81] },
-        { name: 'Kája', total: 62, golds: 5, cumPoints: [0, 8, 12, 13, 18, 22, 25, 30, 35, 38, 38, 42, 45, 47, 47, 51, 51, 52, 54, 54, 56, 61, 62] },
-        { name: 'Marek', total: 62, golds: 3, cumPoints: [0, 2, 8, 8, 16, 17, 17, 20, 29, 38, 38, 40, 41, 42, 42, 43, 49, 50, 53, 53, 53, 59, 62] },
-        { name: 'Matyáš', total: 58, golds: 5, cumPoints: [1, 1, 3, 8, 8, 8, 8, 8, 8, 8, 8, 9, 14, 15, 21, 21, 29, 33, 33, 37, 41, 50, 58] },
-        { name: 'Nikol', total: 56, golds: 2, cumPoints: [1, 4, 8, 12, 15, 15, 18, 24, 29, 35, 35, 38, 39, 41, 42, 43, 44, 47, 48, 49, 52, 56, 56] },
-        { name: 'Terka', total: 55, golds: 0, cumPoints: [1, 7, 7, 10, 13, 16, 17, 20, 27, 31, 31, 32, 32, 38, 41, 43, 44, 48, 49, 50, 53, 55, 55] },
-        { name: 'Honzík', total: 54, golds: 3, cumPoints: [0, 1, 1, 2, 4, 7, 10, 13, 17, 18, 20, 22, 26, 27, 32, 36, 39, 40, 41, 43, 49, 50, 54] },
-        { name: 'Anet', total: 51, golds: 4, cumPoints: [4, 5, 5, 5, 5, 9, 12, 19, 29, 33, 36, 37, 37, 38, 39, 39, 43, 46, 47, 51, 51, 51, 51] },
-        { name: 'Jarek', total: 31, golds: 1, cumPoints: [6, 9, 14, 14, 15, 16, 17, 20, 24, 26, 26, 26, 27, 28, 29, 31, 31, 31, 31, 31, 31, 31, 31] },
-        { name: 'Natka', total: 21, golds: 2, cumPoints: [0, 6, 15, 19, 21, 21, 21, 21, 21, 21, 21, 21, 21, 21, 21, 21, 21, 21, 21, 21, 21, 21, 21] },
-        { name: 'Eliška', total: 16, golds: 1, cumPoints: [0, 0, 6, 10, 10, 10, 10, 10, 11, 15, 15, 15, 15, 15, 15, 16, 16, 16, 16, 16, 16, 16, 16] },
-        { name: 'Alena', total: 14, golds: 0, cumPoints: [1, 3, 7, 7, 14, 14, 14, 14, 14, 14, 14, 14, 14, 14, 14, 14, 14, 14, 14, 14, 14, 14, 14] },
-        { name: 'Matěj', total: 7, golds: 0, cumPoints: [0, 4, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7] }
-      ];
-
       const HOF_2026_REAL = {
         year: 2026,
         first: 'Adam',
         second: 'Kája',
         third: 'Marek',
         firstPts: 81,
-        secondPts: 62,
-        thirdPts: 62,
-        note: 'Sezóna 2026 · tie-break 2. místo: Kája 5 zlatých vs. Marek 3',
-        races: HOF_2026_RACES,
-        standings: HOF_2026_STANDINGS
+        secondPts: 63,
+        thirdPts: 63,
+        note: ''
       };
 
       const DEFAULT_HALL_OF_FAME = [
         HOF_2026_REAL,
-        { year: 2024, first: 'Adam', second: 'Jarek', third: 'Marek', note: '' },
-        { year: 2023, first: 'Jarek', second: 'Marek', third: 'Adam', note: '' },
-        { year: 2022, first: 'Marek', second: 'Jarek', third: 'Adam', note: '' },
-        { year: 2021, first: 'Jarek', second: 'Adam', third: 'Marek', note: '' },
-        { year: 2020, first: 'Adam', second: 'Marek', third: 'Jarek', note: '' },
-        { year: 2019, first: 'Jarek', second: 'Marek', third: 'Adam', note: '' },
-        { year: 2018, first: 'Marek', second: 'Adam', third: 'Jarek', note: '' }
+        { year: 2024, first: 'Adam', second: 'Jarek', third: 'Kája', firstPts: 611, secondPts: 390, thirdPts: 390, note: '' },
+        { year: 2023, first: 'Adam', second: 'Kája', third: 'Marek', firstPts: 689, secondPts: 524, thirdPts: 472, note: '' },
+        { year: 2022, first: 'Adam', second: 'Kája', third: 'Jarek', firstPts: 627, secondPts: 424, thirdPts: 368, note: '' },
+        { year: 2021, first: 'Adam', second: 'Marek', third: 'Kája', firstPts: 651, secondPts: 561, thirdPts: 550, note: '' },
+        { year: 2018, first: 'Adam', second: 'Alena', third: 'Jarek', firstPts: 481, secondPts: 335, thirdPts: 303, note: '' }
       ];
 
       function createDefaultState() {
@@ -1053,9 +1034,9 @@
         const has2025 = lg.hallOfFame.some(function (h) { return h && Number(h.year) === 2025; });
         const rec2026 = lg.hallOfFame.find(function (h) { return h && Number(h.year) === 2026; });
         const stale2026 = !rec2026 ||
-          (rec2026.first === 'Marek' && rec2026.second === 'Adam' && rec2026.third === 'Jarek') ||
-          !Array.isArray(rec2026.standings) || !rec2026.standings.length ||
-          !Array.isArray(rec2026.races) || !rec2026.races.length;
+          rec2026.first !== HOF_2026_REAL.first ||
+          rec2026.second !== HOF_2026_REAL.second ||
+          rec2026.third !== HOF_2026_REAL.third;
         return has2025 || stale2026;
       }
 
@@ -1071,21 +1052,9 @@
         if (idx2026 === -1) {
           lg.hallOfFame.unshift(Object.assign({}, HOF_2026_REAL));
           changed = true;
-        } else {
-          const cur = lg.hallOfFame[idx2026];
-          if (cur.first === 'Marek' && cur.second === 'Adam' && cur.third === 'Jarek') {
-            lg.hallOfFame[idx2026] = Object.assign({}, HOF_2026_REAL);
-            changed = true;
-          } else {
-            if (!Array.isArray(cur.races) || !cur.races.length) {
-              cur.races = HOF_2026_RACES.slice();
-              changed = true;
-            }
-            if (!Array.isArray(cur.standings) || !cur.standings.length) {
-              cur.standings = HOF_2026_STANDINGS.map(function (s) { return Object.assign({}, s, { cumPoints: s.cumPoints.slice() }); });
-              changed = true;
-            }
-          }
+        } else if (needsHofMigration(lg)) {
+          lg.hallOfFame[idx2026] = Object.assign({}, HOF_2026_REAL);
+          changed = true;
         }
         return changed;
       }
@@ -1230,11 +1199,65 @@
       let pendingDeleteLeagueId = null;
       let expandedHofYears = {};
       let hofChartStep = {};
+      let externalHallOfFame = null;
+      let hallOfFameLoadError = null;
 
       function getDriveUrl() {
         const stored = safeGet(DRIVE_URL_KEY);
         if (stored && stored.trim()) return stored.trim();
         return (GOOGLE_DRIVE_SCRIPT_URL || '').trim();
+      }
+
+      function loadHallOfFameHistory() {
+        fetch('./historie.json')
+          .then(function (response) {
+            if (!response.ok) throw new Error('HTTP ' + response.status);
+            return response.json();
+          })
+          .then(function (data) {
+            if (!data || !Array.isArray(data.seasons) || !data.seasons.length) {
+              throw new Error('Neplatná struktura historie.json');
+            }
+            const seasons = data.seasons.map(function (season) {
+              if (!season || !Number.isInteger(Number(season.year)) ||
+                  !Array.isArray(season.races) || !season.races.length ||
+                  !Array.isArray(season.standings) || season.standings.length < 3) {
+                throw new Error('Neúplná data sezóny v historii.json');
+              }
+              const standings = season.standings.map(function (player) {
+                if (!player || !player.name || !Number.isFinite(Number(player.total)) ||
+                    !Array.isArray(player.cumPoints) || player.cumPoints.length !== season.races.length ||
+                    player.cumPoints.some(function (points) { return !Number.isFinite(Number(points)); }) ||
+                    Number(player.cumPoints[player.cumPoints.length - 1]) !== Number(player.total)) {
+                  throw new Error('Neplatný bodový vývoj v historii.json');
+                }
+                return {
+                  name: String(player.name),
+                  total: Number(player.total),
+                  cumPoints: player.cumPoints.map(Number)
+                };
+              });
+              return {
+                year: Number(season.year),
+                first: standings[0].name,
+                second: standings[1].name,
+                third: standings[2].name,
+                firstPts: standings[0].total,
+                secondPts: standings[1].total,
+                thirdPts: standings[2].total,
+                races: season.races.map(String),
+                standings: standings
+              };
+            });
+            externalHallOfFame = seasons;
+            hallOfFameLoadError = null;
+            if (state.session.tab === 'hof') render();
+          })
+          .catch(function (error) {
+            hallOfFameLoadError = error;
+            console.error('Historii sezón se nepodařilo načíst:', error);
+            if (state.session.tab === 'hof') render();
+          });
       }
 
       function saveLocalOnly() {
@@ -2034,7 +2057,10 @@
           });
         }
 
-        const W = 760, H = 260, padL = 38, padR = 16, padT = 16, padB = 30;
+        const isMobile = window.matchMedia && window.matchMedia('(max-width: 640px)').matches;
+        const W = isMobile ? 320 : 760, H = isMobile ? 280 : 260;
+        const padL = isMobile ? 32 : 38, padR = isMobile ? 12 : 16, padT = 16, padB = isMobile ? 36 : 30;
+        const labelFontSize = isMobile ? 11 : 10;
         const plotW = W - padL - padR;
         const plotH = H - padT - padB;
         const maxVal = isRank
@@ -2058,14 +2084,14 @@
             : Math.round((t / yTicks) * maxVal);
           const y = yPos(val);
           gridLines += '<line x1="' + padL + '" y1="' + y.toFixed(1) + '" x2="' + (W - padR) + '" y2="' + y.toFixed(1) + '" stroke="#252a3d" stroke-dasharray="3 3" />';
-          gridLines += '<text x="' + (padL - 7) + '" y="' + (y + 4).toFixed(1) + '" fill="#64748b" font-size="10" text-anchor="end">' + (isRank ? '#' + val : val) + '</text>';
+          gridLines += '<text x="' + (padL - 7) + '" y="' + (y + 4).toFixed(1) + '" fill="#64748b" font-size="' + labelFontSize + '" text-anchor="end">' + (isRank ? '#' + val : val) + '</text>';
         }
 
         let xLabels = '';
         races.forEach(function (_, i) {
           const x = xPos(i);
           if (races.length <= 16 || i === step || i % 2 === 0 || i === maxIdx) {
-            xLabels += '<text x="' + x.toFixed(1) + '" y="' + (H - 8) + '" fill="' + (i === step ? '#f1f5f9' : '#64748b') + '" font-size="10" font-weight="' + (i === step ? '800' : '500') + '" text-anchor="middle">R' + (i + 1) + '</text>';
+            xLabels += '<text x="' + x.toFixed(1) + '" y="' + (H - 8) + '" fill="' + (i === step ? '#f1f5f9' : '#64748b') + '" font-size="' + labelFontSize + '" font-weight="' + (i === step ? '800' : '500') + '" text-anchor="middle">R' + (i + 1) + '</text>';
           }
         });
 
@@ -2535,8 +2561,10 @@
       }
 
       function renderHallOfFameTab(league) {
-        const admin = isLeagueAdmin(league);
-        const hof = (league.hallOfFame || []).slice().sort(function (a, b) { return Number(b.year) - Number(a.year); });
+        const admin = isLeagueAdmin(league) && !(league.id === 'f1-2027' && externalHallOfFame);
+        const hof = (league.id === 'f1-2027' && externalHallOfFame
+          ? externalHallOfFame
+          : (league.hallOfFame || [])).slice().sort(function (a, b) { return Number(b.year) - Number(a.year); });
         const medals = {};
         hof.forEach(function (h) {
           function add(name, field) {
@@ -2560,6 +2588,7 @@
         }
 
         return (
+          (hallOfFameLoadError ? '<div class="auth-err" role="alert">Historii sezón se nepodařilo načíst. Zobrazuji pouze uložený přehled.</div>' : '') +
           '<div class="card">' +
             '<div class="card-head">' +
               '<div class="card-title">' + ICONS.award + ' Historická medailová bilance</div>' +
@@ -2590,27 +2619,26 @@
                   h.third ? { name: h.third, total: h.thirdPts != null ? h.thirdPts : '—' } : null
                 ].filter(Boolean);
             const topPts = hasFull && tableRows[0] ? tableRows[0].total : null;
+            const hasGolds = hasFull && tableRows.some(function (r) { return Number.isFinite(Number(r.golds)); });
 
             return (
               '<div class="card">' +
                 '<div class="card-head">' +
                   '<div class="card-title">' + ICONS.trophy + ' Sezóna ' + esc(h.year) + (h.note ? ' <span class="sm muted" style="font-weight:500">· ' + esc(h.note) + '</span>' : '') + '</div>' +
-                  '<div class="row">' +
-                    '<button type="button" class="btn btn-sec btn-sm" data-action="toggle-hof-detail" data-val="' + esc(h.year) + '">' +
-                      (isOpen ? ICONS.chevUp + ' Skrýt detail' : ICONS.chart + ' Celý výsledek a vývoj sezóny') +
-                    '</button>' +
-                    (admin ? '<button type="button" class="btn btn-sec btn-sm" data-action="open-hof-modal" data-val="' + esc(h.year) + '">Upravit</button>' : '') +
-                  '</div>' +
+                  (admin ? '<button type="button" class="btn btn-sec btn-sm" data-action="open-hof-modal" data-val="' + esc(h.year) + '">Upravit</button>' : '') +
                 '</div>' +
-                '<div class="podium-grid" style="margin-bottom:0">' +
-                  '<div class="podium-card podium-1"><div class="sm muted">1. MÍSTO</div><div style="font-size:17px;font-weight:900;color:#fcd34d;margin-top:4px">' + esc(h.first || '—') + ptsTag(h.firstPts) + '</div></div>' +
-                  '<div class="podium-card podium-2"><div class="sm muted">2. MÍSTO</div><div style="font-size:17px;font-weight:900;color:#e2e8f0;margin-top:4px">' + esc(h.second || '—') + ptsTag(h.secondPts) + '</div></div>' +
-                  '<div class="podium-card podium-3"><div class="sm muted">3. MÍSTO</div><div style="font-size:17px;font-weight:900;color:#fdba74;margin-top:4px">' + esc(h.third || '—') + ptsTag(h.thirdPts) + '</div></div>' +
+                '<div class="podium-grid hof-podium-grid" style="margin-bottom:0">' +
+                  '<div class="podium-card podium-1"><div class="sm muted">1. MÍSTO</div><div class="hof-podium-name" style="color:#fcd34d">' + esc(h.first || '—') + ptsTag(h.firstPts) + '</div></div>' +
+                  '<div class="podium-card podium-2"><div class="sm muted">2. MÍSTO</div><div class="hof-podium-name" style="color:#e2e8f0">' + esc(h.second || '—') + ptsTag(h.secondPts) + '</div></div>' +
+                  '<div class="podium-card podium-3"><div class="sm muted">3. MÍSTO</div><div class="hof-podium-name" style="color:#fdba74">' + esc(h.third || '—') + ptsTag(h.thirdPts) + '</div></div>' +
                 '</div>' +
+                '<button type="button" class="btn btn-sec btn-sm" style="margin-top:10px" data-action="toggle-hof-detail" data-val="' + esc(h.year) + '" aria-expanded="' + (isOpen ? 'true' : 'false') + '" aria-controls="hofDetail_' + esc(h.year) + '">' +
+                  (isOpen ? ICONS.chevUp + ' Skrýt detail' : ICONS.chart + ' Celý výsledek a vývoj sezóny') +
+                '</button>' +
                 (isOpen ? (
-                  '<div class="hof-detail">' +
+                  '<div class="hof-detail" id="hofDetail_' + esc(h.year) + '">' +
                     '<div class="tbl-wrap" style="margin-bottom:14px"><table><thead><tr>' +
-                      '<th>#</th><th>Hráč</th><th>Body</th>' + (topPts != null ? '<th>Ztráta</th>' : '') + (hasFull ? '<th>Zlaté</th>' : '') +
+                      '<th>#</th><th>Hráč</th><th>Body</th>' + (topPts != null ? '<th>Ztráta</th>' : '') + (hasGolds ? '<th>Zlaté</th>' : '') +
                     '</tr></thead><tbody>' +
                       tableRows.map(function (r, idx) {
                         const gap = (topPts != null && typeof r.total === 'number') ? (topPts - r.total) : null;
@@ -2620,21 +2648,15 @@
                             '<td style="font-weight:800">' + esc(r.name) + '</td>' +
                             '<td style="font-weight:900">' + esc(r.total) + '</td>' +
                             (topPts != null ? '<td class="muted">' + (idx === 0 ? '—' : ('-' + gap)) + '</td>' : '') +
-                            (hasFull ? '<td>' + (r.golds ? '<span class="badge b-gold">' + r.golds + '×</span>' : '<span class="muted">0</span>') + '</td>' : '') +
+                            (hasGolds ? '<td>' + (r.golds ? '<span class="badge b-gold">' + r.golds + '×</span>' : '<span class="muted">0</span>') + '</td>' : '') +
                           '</tr>'
                         );
                       }).join('') +
                     '</tbody></table></div>' +
                     (Array.isArray(h.races) && h.races.length && hasFull
-                      ? '<div class="grid-2">' +
-                          '<div>' +
-                            '<div class="sm" style="font-weight:800;margin-bottom:8px">' + ICONS.chart + ' Vývoj bodů (' + esc(h.year) + ')</div>' +
-                            '<div id="hofChart_' + esc(h.year) + '_points">' + buildHofChartInnerHtml(h, 'points') + '</div>' +
-                          '</div>' +
-                          '<div>' +
-                            '<div class="sm" style="font-weight:800;margin-bottom:8px">' + ICONS.chart + ' Vývoj pořadí (' + esc(h.year) + ')</div>' +
-                            '<div id="hofChart_' + esc(h.year) + '_rank">' + buildHofChartInnerHtml(h, 'rank') + '</div>' +
-                          '</div>' +
+                      ? '<div>' +
+                          '<div class="sm" style="font-weight:800;margin-bottom:8px">' + ICONS.chart + ' Vývoj bodů (' + esc(h.year) + ')</div>' +
+                          '<div id="hofChart_' + esc(h.year) + '_points">' + buildHofChartInnerHtml(h, 'points') + '</div>' +
                         '</div>'
                       : '<div class="muted sm">Podrobný vývoj po závodech zatím není pro tento ročník k dispozici.</div>') +
                   '</div>'
@@ -3915,6 +3937,7 @@
       // Boot application
       function initApp() {
         render();
+        loadHallOfFameHistory();
         if (getDriveUrl()) {
           loadFromDrive(true, false);
         }

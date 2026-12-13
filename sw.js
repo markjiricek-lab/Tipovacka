@@ -12,7 +12,7 @@ function isGoogleExcluded(hostname) {
 self.addEventListener('install', function (event) {
   event.waitUntil(
     caches.open(CACHE_NAME)
-      .then(function (cache) { return cache.add('./'); })
+      .then(function (cache) { return cache.addAll(['./', './historie.json']); })
       .then(function () { return self.skipWaiting(); })
   );
 });
