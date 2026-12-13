@@ -79,11 +79,8 @@
       top: 0;
       z-index: 40;
       background: #09090d;
-      padding-top: calc(env(safe-area-inset-top, 0px) + var(--top-guard, 0px));
+      padding-top: env(safe-area-inset-top, 0px);
       border-bottom: 1px solid var(--border);
-    }
-    @media (hover: none) and (pointer: coarse) {
-      :root { --top-guard: 76px; }
     }
     body.is-touch .header {
       position: relative;
@@ -712,13 +709,13 @@
       padding: 6px;
       display: flex;
       align-items: center;
-      justify-content: center;
+      justify-content: flex-start;
       gap: 3px;
     }
     .nav-tab {
-      flex: 0 0 clamp(54px, 13vw, 70px);
-      width: clamp(54px, 13vw, 70px);
-      min-height: 62px;
+      flex: 0 0 clamp(48px, 12.5vw, 68px);
+      width: clamp(48px, 12.5vw, 68px);
+      min-height: 64px;
       padding: 7px 4px;
       display: flex;
       flex-direction: column;
@@ -727,7 +724,7 @@
       border: 0;
       border-radius: 999px;
       color: rgba(255, 255, 255, 0.66);
-      font-size: 10px;
+      font-size: 11px;
       line-height: 1.1;
       white-space: normal;
       text-align: center;
@@ -736,9 +733,13 @@
     .nav-label {
       display: block;
       width: 100%;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
+      min-height: 24px;
+      overflow: visible;
+      text-overflow: clip;
+      white-space: normal;
+      overflow-wrap: normal;
+      word-break: normal;
+      line-height: 1.12;
     }
     .nav-tab:hover { color: #fff; }
     .nav-tab.active {
@@ -4116,7 +4117,6 @@
       // a bezpečné posunutí horní lišty pod překrytí iOS / Google Sites
       const isTouchDevice = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0);
       const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-      const isStandalone = navigator.standalone === true || (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);
       if (isTouchDevice) {
         document.body.classList.add('is-touch');
       }
@@ -4135,8 +4135,6 @@
         }
         const safePx = Math.min(32, Math.max(16, Math.ceil(16.5 / Math.max(0.5, effScale))));
         document.documentElement.style.setProperty('--input-fs', safePx + 'px');
-        const topGuard = isStandalone ? 0 : Math.min(100, Math.max(76, Math.round(44 / Math.max(0.45, effScale))));
-        document.documentElement.style.setProperty('--top-guard', topGuard + 'px');
       }
       syncSafeInputFontSize();
       window.addEventListener('resize', syncSafeInputFontSize);
