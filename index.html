@@ -3,14 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <meta name="theme-color" content="#0b0d13" />
-  <meta name="theme-color" media="(prefers-color-scheme: light)" content="#0b0d13" />
-  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0b0d13" />
+  <meta name="theme-color" content="#09090d" />
+  <meta name="theme-color" media="(prefers-color-scheme: light)" content="#09090d" />
+  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#09090d" />
   <meta name="color-scheme" content="dark" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="Tipovačka" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
   <link rel="icon" type="image/png" sizes="512x512" href="./icon-512.png" />
@@ -19,28 +19,28 @@
   <style>
     :root {
       color-scheme: dark;
-      --bg: #0b0d13;
-      --bg-2: #12151f;
-      --bg-3: #1a1e2c;
-      --bg-4: #22273a;
-      --border: #252a3d;
-      --border-2: #343b54;
-      --text: #f1f5f9;
-      --muted: #94a3b8;
-      --dim: #64748b;
+      --bg: #09090d;
+      --bg-2: rgba(255, 255, 255, 0.06);
+      --bg-3: rgba(255, 255, 255, 0.09);
+      --bg-4: rgba(255, 255, 255, 0.13);
+      --border: rgba(255, 255, 255, 0.12);
+      --border-2: rgba(255, 255, 255, 0.2);
+      --text: #f5f5f7;
+      --muted: rgba(255, 255, 255, 0.62);
+      --dim: rgba(255, 255, 255, 0.42);
       --red: #e10600;
       --red-h: #ff1e17;
       --green: #22c55e;
       --gold: #f59e0b;
       --blue: #3b82f6;
-      --radius: 12px;
-      --radius-sm: 8px;
-      --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      --radius: 22px;
+      --radius-sm: 14px;
+      --font: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Inter", system-ui, sans-serif;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
     html {
-      background: #0b0d13 !important;
-      background-color: #0b0d13 !important;
+      background: #09090d !important;
+      background-color: #09090d !important;
       height: auto;
       width: 100%;
       overflow-x: clip;
@@ -50,8 +50,8 @@
       -webkit-text-size-adjust: 100%;
     }
     body {
-      background: #0b0d13 !important;
-      background-color: #0b0d13 !important;
+      background: #09090d !important;
+      background-color: #09090d !important;
       color: var(--text);
       font-family: var(--font);
       font-size: 14px;
@@ -78,7 +78,7 @@
       position: sticky;
       top: 0;
       z-index: 40;
-      background: #0b0d13;
+      background: #09090d;
       padding-top: calc(env(safe-area-inset-top, 0px) + var(--top-guard, 0px));
       border-bottom: 1px solid var(--border);
     }
@@ -294,7 +294,7 @@
       align-items: center;
       justify-content: center;
       padding: calc(20px + env(safe-area-inset-top, 0px)) 14px calc(20px + env(safe-area-inset-bottom, 0px));
-      background: #0b0d13;
+      background: #09090d;
     }
     .auth-card {
       width: 100%;
@@ -597,13 +597,205 @@
       border: 1px solid var(--border);
       border-radius: 8px;
       padding: 10px;
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-family: var(--font);
       font-size: 11.5px;
       max-height: 240px;
       overflow: auto;
       touch-action: pan-x pan-y;
       white-space: pre;
       color: #cbd5e1;
+    }
+
+    /* Liquid Glass visual system */
+    :root {
+      color-scheme: dark;
+      --bg: #09090d;
+      --bg-2: rgba(255, 255, 255, 0.06);
+      --bg-3: rgba(255, 255, 255, 0.09);
+      --bg-4: rgba(255, 255, 255, 0.13);
+      --border: rgba(255, 255, 255, 0.12);
+      --border-2: rgba(255, 255, 255, 0.2);
+      --text: #f5f5f7;
+      --muted: rgba(255, 255, 255, 0.62);
+      --dim: rgba(255, 255, 255, 0.42);
+      --red: #e10600;
+      --red-h: #ff2d20;
+      --radius: 22px;
+      --radius-sm: 14px;
+      --font: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Inter", system-ui, sans-serif;
+    }
+
+    html {
+      background: #09090d !important;
+      background-color: #09090d !important;
+      overflow-x: hidden;
+    }
+    body {
+      background:
+        radial-gradient(ellipse at 16% -12%, rgba(116, 10, 22, 0.2), transparent 38%),
+        radial-gradient(ellipse at 90% 0%, rgba(20, 43, 102, 0.17), transparent 34%),
+        #09090d !important;
+      background-color: #09090d !important;
+      min-height: 100vh;
+      min-height: 100dvh;
+      overflow-x: hidden;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Inter", system-ui, sans-serif;
+      font-variant-numeric: tabular-nums;
+    }
+    #app { overflow-x: hidden; }
+    button, input, select, textarea, table, th, td, label, .code-box {
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Inter", system-ui, sans-serif;
+    }
+    button, input, select, textarea, table, .pill, .badge, .pos-num, .drv-num,
+    .slot-pos, .snap-item, .toast, .nav-tab {
+      font-variant-numeric: tabular-nums;
+    }
+    input, select, textarea {
+      font-size: 16px !important;
+      background: rgba(0, 0, 0, 0.22);
+      border-color: rgba(255, 255, 255, 0.14);
+      border-radius: 14px;
+      transition: border-color 0.18s ease, background 0.18s ease;
+    }
+    input:focus, select:focus, textarea:focus {
+      border-color: rgba(255, 45, 32, 0.72);
+      background: rgba(0, 0, 0, 0.32);
+    }
+    button, .btn, .nav-tab, .seg-btn, .subtab, .slot-btn, .pick-btn, .arrow-btn {
+      transition: transform 0.18s cubic-bezier(0.2, 0.8, 0.2, 1), background 0.18s ease, border-color 0.18s ease, color 0.18s ease, opacity 0.18s ease;
+    }
+    button:active:not(:disabled), .slot-btn:active:not(:disabled), .pick-btn:active {
+      transform: scale(0.97);
+    }
+
+    .header {
+      padding-top: env(safe-area-inset-top, 0px);
+      background: rgba(9, 9, 13, 0.88);
+      border-bottom-color: rgba(255, 255, 255, 0.08);
+    }
+    body.is-touch .header { position: sticky; }
+    .header-in { padding: 14px 18px; }
+    .brand { letter-spacing: 0.45px; }
+    .brand-tag {
+      background: linear-gradient(135deg, #ff382d, #c90000);
+      border-radius: 7px;
+      box-shadow: 0 3px 14px rgba(225, 6, 0, 0.28);
+    }
+    .pill {
+      background: rgba(255, 255, 255, 0.06);
+      border-color: rgba(255, 255, 255, 0.1);
+    }
+    .nav {
+      background: rgba(15, 15, 21, 0.82);
+      border-top-color: rgba(255, 255, 255, 0.08);
+    }
+    .nav-tab { min-height: 46px; }
+    .nav-tab.active { border-bottom-color: #ff2d20; }
+    .main { padding: 22px 18px calc(88px + env(safe-area-inset-bottom, 0px)); }
+
+    .card, .auth-card, .modal-box, .podium-card, .chart-svg-box,
+    .slot-btn, .pick-btn, .seg, .subtab, .arrow-btn, .snap-item,
+    .code-box, .toast {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      box-shadow: 0 12px 34px rgba(0, 0, 0, 0.2);
+      -webkit-backdrop-filter: blur(22px) saturate(180%);
+      backdrop-filter: blur(22px) saturate(180%);
+    }
+    .card, .auth-card { border-radius: 22px; }
+    .card { padding: 18px; margin-bottom: 16px; }
+    .card-title { font-size: 16px; letter-spacing: -0.15px; }
+    .auth-wrap {
+      min-height: 100vh;
+      min-height: 100dvh;
+      padding: calc(20px + env(safe-area-inset-top, 0px)) 18px calc(20px + env(safe-area-inset-bottom, 0px));
+      background: transparent;
+    }
+    .auth-card {
+      max-width: 410px;
+      padding: 26px;
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    }
+    .remember-device { align-items: center; }
+    .remember-device input[type="checkbox"] { accent-color: var(--red); }
+
+    .btn { border-radius: 14px; min-height: 40px; }
+    .btn-sm { border-radius: 12px; }
+    .btn-primary {
+      background: linear-gradient(135deg, #ff2d20, #d90000);
+      box-shadow: 0 5px 18px rgba(225, 6, 0, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+    }
+    .btn-primary:hover:not(:disabled) { background: linear-gradient(135deg, #ff493d, #e10600); }
+    .btn-sec, .seg-btn.active, .b-classic {
+      background: rgba(255, 255, 255, 0.08);
+      border-color: rgba(255, 255, 255, 0.12);
+    }
+    .btn-ghost:hover:not(:disabled) { background: rgba(255, 255, 255, 0.08); }
+    .subtab.active { background: var(--red); border-color: var(--red); }
+    .modal-bg { background: rgba(3, 3, 6, 0.7); }
+    .modal-box {
+      border-color: rgba(255, 255, 255, 0.16);
+      border-radius: 22px;
+      box-shadow: 0 24px 80px rgba(0, 0, 0, 0.48);
+    }
+    .modal-head, .hof-detail { border-color: rgba(255, 255, 255, 0.1); }
+    .tbl-wrap {
+      width: 100%;
+      max-width: 100%;
+      overflow-x: auto;
+      overscroll-behavior-x: contain;
+      -webkit-overflow-scrolling: touch;
+      border-radius: 14px;
+    }
+    table { font-size: 13px; font-variant-numeric: tabular-nums; }
+    th { background: rgba(255, 255, 255, 0.035); }
+    th, td { border-bottom-color: rgba(255, 255, 255, 0.08); }
+    .pos-num { border-radius: 8px; }
+    .chart-svg-box { border-radius: 16px; padding: 10px; }
+    .chart-svg-box svg, .chart-svg-box svg text {
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Inter", system-ui, sans-serif !important;
+      font-variant-numeric: tabular-nums;
+    }
+    .chart-svg-box svg text { fill: rgba(255, 255, 255, 0.62) !important; }
+    .chart-svg-box svg text[fill="#f1f5f9"] { fill: #f5f5f7 !important; }
+    .chart-svg-box svg line[stroke="#252a3d"] { stroke: rgba(255, 255, 255, 0.11); }
+    .chart-svg-box svg circle { stroke: #09090d !important; }
+    .toast-host { bottom: calc(16px + env(safe-area-inset-bottom, 0px)); }
+
+    @media (max-width: 640px) {
+      .header-in { padding: 12px 16px; }
+      .main { padding: 16px 14px calc(106px + env(safe-area-inset-bottom, 0px)); }
+      .nav {
+        position: fixed;
+        z-index: 70;
+        left: 50%;
+        bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+        width: calc(100% - 24px);
+        max-width: 480px;
+        transform: translateX(-50%);
+        border: 1px solid rgba(255, 255, 255, 0.16);
+        border-radius: 999px;
+        background: rgba(30, 30, 38, 0.78);
+        box-shadow: 0 12px 38px rgba(0, 0, 0, 0.44), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+        -webkit-backdrop-filter: blur(26px) saturate(190%);
+        backdrop-filter: blur(26px) saturate(190%);
+      }
+      .nav-in { width: max-content; min-width: 100%; justify-content: flex-start; padding: 4px; gap: 2px; }
+      .nav-tab {
+        min-height: 44px;
+        padding: 0 13px;
+        border: 0;
+        border-radius: 999px;
+        font-size: 12px;
+      }
+      .nav-tab.active {
+        color: #fff;
+        background: rgba(255, 255, 255, 0.13);
+        border-bottom-color: transparent;
+      }
+      .nav-tab:hover { color: #fff; }
+      .card { padding: 16px; }
+      .toast-host { bottom: calc(84px + env(safe-area-inset-bottom, 0px)); right: 12px; left: 12px; max-width: none; }
     }
   </style>
 </head>
