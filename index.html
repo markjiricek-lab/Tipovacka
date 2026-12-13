@@ -1418,6 +1418,7 @@
       let pickerSearch = '';
       let pendingDeleteRaceId = null;
       let pendingDeleteLeagueId = null;
+      let deleteLeagueBackup = false;
       let expandedHofYears = {};
       let hofChartStep = {};
       let externalHallOfFame = null;
@@ -1740,78 +1741,79 @@
         });
       }
 
-      function buildSingleTipsBackupRows() {
-        const allRows = [
-          ['ZÁLOHA TIPŮ (všechny závody pod sebou)', 'Aktualizováno: ' + new Date().toLocaleString('cs-CZ')],
-          ['']
+      function buildLeagueBackupRows(league) {
+        const cfg = (league.rules && league.rules.config) || {};
+        const topN = cfg.topN || 10;
+        const standings = computeStandings(league);
+        const rows = [
+          [league.name, 'Aktualizováno: ' + new Date().toLocaleString('cs-CZ')],
+          [league.series || '', 'Sezóna: ' + (league.seasonYear || ''), 'Kód: ' + (league.code || '')],
+          [''],
+          ['CELKOVÉ POŘADÍ'],
+          ['Pořadí', 'Hráč', 'Body', 'Zlaté výhry']
         ];
-        let raceBlocks = 0;
 
-        (state.leagues || []).forEach(function (league) {
-          const cfg = (league.rules && league.rules.config) || {};
-          const topN = cfg.topN || 10;
-
-          (league.races || []).forEach(function (race) {
-            if (!hasAnyTipsInRace(league, race) && !hasRaceResults(league, race)) return;
-            raceBlocks += 1;
-
-            const rTips = (league.tips && league.tips[race.id]) || {};
-            const playersSet = {};
-            (league.members || []).forEach(function (m) { playersSet[m] = true; });
-            Object.keys(rTips).forEach(function (m) { playersSet[m] = true; });
-            const players = Object.keys(playersSet);
-            const res = race.results || emptyRaceRes(topN);
-            const evaluated = hasRaceResults(league, race);
-
-            allRows.push([
-              league.name + ' | R' + race.round + ' ' + (race.country || 'GP') + ' — ' + race.name,
-              'Uzávěrka: ' + (race.deadline || '-').replace('T', ' '),
-              isRaceClosed(race) ? 'Uzavřeno' : 'Otevřeno',
-              race.isSprint ? 'Sprint' : 'Klasický'
-            ]);
-            allRows.push(['Kategorie', 'Oficiální výsledek'].concat(players));
-
-            for (let i = 0; i < topN; i++) {
-              const row = [(i + 1) + '. místo', (res.top && res.top[i]) || '-'];
-              players.forEach(function (m) {
-                row.push((rTips[m] && rTips[m].top && rTips[m].top[i]) || '-');
-              });
-              allRows.push(row);
-            }
-
-            function addBonus(label, key) {
-              const row = [label, res[key] || '-'];
-              players.forEach(function (m) {
-                row.push((rTips[m] && rTips[m][key]) || '-');
-              });
-              allRows.push(row);
-            }
-            if (cfg.hasPole) addBonus('Pole position', 'pole');
-            if (cfg.hasFastestLap) addBonus('Nejrychlejší kolo', 'fastestLap');
-            if (cfg.hasPitStop) addBonus('Nejrychlejší pit stop (tým)', 'pitStop');
-            if (cfg.hasSprint && race.isSprint) {
-              addBonus('Sprint Pole', 'sprintPole');
-              addBonus('Vítěz sprintu', 'sprintWinner');
-            }
-
-            allRows.push(['Poslední úprava tipu', '-'].concat(players.map(function (m) {
-              return (rTips[m] && rTips[m].updatedAt) ? new Date(rTips[m].updatedAt).toLocaleString('cs-CZ') : '-';
-            })));
-            allRows.push(['BODY ZA ZÁVOD', evaluated ? 'Vyhodnoceno' : 'Čeká'].concat(players.map(function (m) {
-              return evaluated ? scoreTip(league, race, rTips[m]) : '-';
-            })));
-            allRows.push(['']);
-            allRows.push(['']);
-          });
+        standings.rows.forEach(function (row, idx) {
+          rows.push([idx + 1, row.name, row.total, row.golds]);
         });
 
-        if (raceBlocks === 0) {
-          allRows.push(['Zatím nebyly zadány žádné tipy ani výsledky.']);
+        (league.races || []).forEach(function (race) {
+          const rTips = (league.tips && league.tips[race.id]) || {};
+          const playersSet = {};
+          (league.members || []).forEach(function (m) { playersSet[m] = true; });
+          Object.keys(rTips).forEach(function (m) { playersSet[m] = true; });
+          const players = Object.keys(playersSet);
+          const res = race.results || emptyRaceRes(topN);
+          const evaluated = hasRaceResults(league, race);
+
+          rows.push(['']);
+          rows.push([
+            'R' + race.round + ' · ' + (race.country || 'GP') + ' · ' + race.name,
+            'Uzávěrka: ' + (race.deadline || '-').replace('T', ' '),
+            isRaceClosed(race) ? 'Uzavřeno' : 'Otevřeno',
+            race.isSprint ? 'Sprint' : 'Klasický'
+          ]);
+          rows.push(['Kategorie', 'Oficiální výsledek'].concat(players));
+
+          for (let i = 0; i < topN; i++) {
+            const row = [(i + 1) + '. místo', (res.top && res.top[i]) || '-'];
+            players.forEach(function (m) {
+              row.push((rTips[m] && rTips[m].top && rTips[m].top[i]) || '-');
+            });
+            rows.push(row);
+          }
+
+          function addBonus(label, key) {
+            const row = [label, res[key] || '-'];
+            players.forEach(function (m) {
+              row.push((rTips[m] && rTips[m][key]) || '-');
+            });
+            rows.push(row);
+          }
+          if (cfg.hasPole) addBonus('Pole position', 'pole');
+          if (cfg.hasFastestLap) addBonus('Nejrychlejší kolo', 'fastestLap');
+          if (cfg.hasPitStop) addBonus('Nejrychlejší pit stop (tým)', 'pitStop');
+          if (cfg.hasSprint && race.isSprint) {
+            addBonus('Sprint Pole', 'sprintPole');
+            addBonus('Vítěz sprintu', 'sprintWinner');
+          }
+
+          rows.push(['Poslední úprava tipu', '-'].concat(players.map(function (m) {
+            return (rTips[m] && rTips[m].updatedAt) ? new Date(rTips[m].updatedAt).toLocaleString('cs-CZ') : '-';
+          })));
+          rows.push(['BODY ZA ZÁVOD', evaluated ? 'Vyhodnoceno' : 'Čeká'].concat(players.map(function (m) {
+            return evaluated ? scoreTip(league, race, rTips[m]) : '-';
+          })));
+        });
+
+        if (!league.races || !league.races.length) {
+          rows.push(['']);
+          rows.push(['Zatím nejsou přidány žádné závody.']);
         }
-        return allRows;
+        return rows;
       }
 
-      function buildAllSiteSheets() {
+      function buildAllSiteSheets(extraLeagues) {
         const logRows = [['Čas', 'Uživatel', 'Akce', 'Liga', 'Detail']];
         (state.activityLog || []).slice(0, 200).forEach(function (entry) {
           logRows.push([
@@ -1839,19 +1841,22 @@
         });
 
         const sheets = [
-          { name: 'Záloha tipů', rows: buildSingleTipsBackupRows() },
           { name: 'Log aktivit', rows: logRows },
           { name: 'Účty', rows: userRows },
           { name: 'Přehled lig', rows: leagueRows }
         ];
 
-        (state.leagues || []).forEach(function (l) {
-          const st = computeStandings(l);
-          const sRows = [['Pořadí', 'Hráč', 'Body', 'Zlaté výhry']];
-          st.rows.forEach(function (r, i) {
-            sRows.push([i + 1, r.name, r.total, r.golds]);
+        const backupLeagues = (state.leagues || []).slice();
+        (extraLeagues || []).forEach(function (league) {
+          if (league && !backupLeagues.some(function (l) { return l.id === league.id; })) {
+            backupLeagues.push(league);
+          }
+        });
+        backupLeagues.forEach(function (league) {
+          sheets.push({
+            name: sanitizeSheetName(league.name),
+            rows: buildLeagueBackupRows(league)
           });
-          sheets.push({ name: sanitizeSheetName('Pořadí ' + l.name).slice(0, 30), rows: sRows });
         });
 
         return sheets;
@@ -1894,22 +1899,22 @@
 
       let saveQueue = Promise.resolve();
 
-      function saveAllToDrive(eventAction, actorOverride) {
+      function saveAllToDrive(eventAction, actorOverride, extraLeagues) {
         const url = getDriveUrl();
         saveLocalOnly();
         if (!url) return Promise.resolve(false);
 
         saveQueue = saveQueue.then(function () {
-          return performDrivePush(url, eventAction, actorOverride);
+          return performDrivePush(url, eventAction, actorOverride, extraLeagues);
         }).catch(function () { return false; });
         return saveQueue;
       }
 
-      async function performDrivePush(url, eventAction, actorOverride) {
+      async function performDrivePush(url, eventAction, actorOverride, extraLeagues) {
         state.drive.status = 'saving';
         updateDrivePillInPlace();
 
-        const sheets = buildAllSiteSheets();
+        const sheets = buildAllSiteSheets(extraLeagues);
         const bodyObj = {
           action: 'save_all',
           eventAction: eventAction || 'SYNC',
@@ -2040,7 +2045,7 @@
         }
       }
 
-      function recordAndSave(action, detail, leagueName, actorOverride) {
+      function recordAndSave(action, detail, leagueName, actorOverride, extraLeagues) {
         const actor = actorOverride || state.session.user || 'Návštěvník';
         state.updatedAt = new Date().toISOString();
         state.activityLog.unshift({
@@ -2052,7 +2057,7 @@
           detail: detail || ''
         });
         if (state.activityLog.length > 300) state.activityLog = state.activityLog.slice(0, 300);
-        saveAllToDrive(action, actor);
+        saveAllToDrive(action, actor, extraLeagues);
       }
 
       function getAppsScriptCode() {
@@ -2548,7 +2553,13 @@
                         '<div class="row">' +
                           (canDel ? (
                             confirming
-                              ? '<button type="button" class="btn btn-danger btn-sm" data-action="confirm-delete-league" data-val="' + esc(lg.id) + '">Potvrdit smazání</button>' +
+                              ? '<div style="width:100%;margin-bottom:4px">' +
+                                  '<label class="remember-device" style="margin:0 0 8px">' +
+                                    '<input id="deleteLeagueBackup" type="checkbox"' + (deleteLeagueBackup ? ' checked' : '') + ' />' +
+                                    '<span>Smazat i zálohu ligy v tabulce</span>' +
+                                  '</label>' +
+                                '</div>' +
+                                '<button type="button" class="btn btn-danger btn-sm" data-action="confirm-delete-league" data-val="' + esc(lg.id) + '">Potvrdit smazání</button>' +
                                 '<button type="button" class="btn btn-sec btn-sm" data-action="cancel-delete-league">Zrušit</button>'
                               : '<button type="button" class="btn btn-danger btn-sm" data-action="ask-delete-league" data-val="' + esc(lg.id) + '">' + ICONS.trash + ' Smazat</button>'
                           ) : '') +
@@ -3496,6 +3507,9 @@
         if (e.target && e.target.id === 'rememberDevice') {
           rememberThisDevice = e.target.checked;
         }
+        if (e.target && e.target.id === 'deleteLeagueBackup') {
+          deleteLeagueBackup = e.target.checked;
+        }
         const ch = e.target.getAttribute('data-change');
         if (!ch) return;
         const league = getLeague();
@@ -3585,14 +3599,32 @@
           }
           return;
         }
-        if (act === 'ask-delete-league') { pendingDeleteLeagueId = val; preserveScrollAndRender(); return; }
-        if (act === 'cancel-delete-league') { pendingDeleteLeagueId = null; preserveScrollAndRender(); return; }
+        if (act === 'ask-delete-league') {
+          pendingDeleteLeagueId = val;
+          deleteLeagueBackup = false;
+          preserveScrollAndRender();
+          return;
+        }
+        if (act === 'cancel-delete-league') {
+          pendingDeleteLeagueId = null;
+          deleteLeagueBackup = false;
+          preserveScrollAndRender();
+          return;
+        }
         if (act === 'confirm-delete-league') {
           const target = state.leagues.find(function (l) { return l.id === val; });
           if (target && isLeagueAdmin(target) && state.leagues.length > 1) {
             state.leagues = state.leagues.filter(function (l) { return l.id !== val; });
             pendingDeleteLeagueId = null;
-            recordAndSave('LEAGUE_DELETE', 'Smazána liga ' + target.name, target.name);
+            const extraLeagues = deleteLeagueBackup ? null : [target];
+            recordAndSave(
+              'LEAGUE_DELETE',
+              'Smazána liga ' + target.name + (deleteLeagueBackup ? ' i její záloha' : '; záloha ligy byla zachována'),
+              target.name,
+              null,
+              extraLeagues
+            );
+            deleteLeagueBackup = false;
             toast('Liga ' + target.name + ' smazána.');
             render();
           }
