@@ -686,12 +686,69 @@
       border-color: rgba(255, 255, 255, 0.1);
     }
     .nav {
-      background: rgba(15, 15, 21, 0.82);
-      border-top-color: rgba(255, 255, 255, 0.08);
+      position: fixed;
+      left: 50%;
+      bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+      z-index: 1000;
+      width: max-content;
+      max-width: calc(100vw - 24px);
+      transform: translateX(-50%);
+      overflow-x: auto;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 999px;
+      background: rgba(20, 20, 28, 0.72);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+      -webkit-backdrop-filter: blur(28px) saturate(200%);
+      backdrop-filter: blur(28px) saturate(200%);
+      scrollbar-width: none;
+      overscroll-behavior-x: contain;
+      touch-action: pan-x pan-y;
     }
-    .nav-tab { min-height: 46px; }
-    .nav-tab.active { border-bottom-color: #ff2d20; }
-    .main { padding: 22px 18px calc(88px + env(safe-area-inset-bottom, 0px)); }
+    .nav::-webkit-scrollbar { display: none; }
+    .nav-in {
+      width: max-content;
+      max-width: none;
+      margin: 0;
+      padding: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+    }
+    .nav-tab {
+      flex: 0 0 clamp(54px, 13vw, 70px);
+      width: clamp(54px, 13vw, 70px);
+      min-height: 62px;
+      padding: 7px 4px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 4px;
+      border: 0;
+      border-radius: 999px;
+      color: rgba(255, 255, 255, 0.66);
+      font-size: 10px;
+      line-height: 1.1;
+      white-space: normal;
+      text-align: center;
+    }
+    .nav-tab svg { width: 18px; height: 18px; }
+    .nav-label {
+      display: block;
+      width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .nav-tab:hover { color: #fff; }
+    .nav-tab.active {
+      color: #fff;
+      background: rgba(255, 255, 255, 0.14);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    }
+    .nav-tab.active svg { color: #ff453a; }
+    .nav-tab:active { transform: scale(0.95); }
+    .main { padding: 22px 18px calc(104px + env(safe-area-inset-bottom, 0px)); }
 
     .card, .auth-card, .modal-box, .podium-card, .chart-svg-box,
     .slot-btn, .pick-btn, .seg, .subtab, .arrow-btn, .snap-item,
@@ -764,36 +821,7 @@
 
     @media (max-width: 640px) {
       .header-in { padding: 12px 16px; }
-      .main { padding: 16px 14px calc(106px + env(safe-area-inset-bottom, 0px)); }
-      .nav {
-        position: fixed;
-        z-index: 70;
-        left: 50%;
-        bottom: calc(10px + env(safe-area-inset-bottom, 0px));
-        width: calc(100% - 24px);
-        max-width: 480px;
-        transform: translateX(-50%);
-        border: 1px solid rgba(255, 255, 255, 0.16);
-        border-radius: 999px;
-        background: rgba(30, 30, 38, 0.78);
-        box-shadow: 0 12px 38px rgba(0, 0, 0, 0.44), inset 0 1px 0 rgba(255, 255, 255, 0.1);
-        -webkit-backdrop-filter: blur(26px) saturate(190%);
-        backdrop-filter: blur(26px) saturate(190%);
-      }
-      .nav-in { width: max-content; min-width: 100%; justify-content: flex-start; padding: 4px; gap: 2px; }
-      .nav-tab {
-        min-height: 44px;
-        padding: 0 13px;
-        border: 0;
-        border-radius: 999px;
-        font-size: 12px;
-      }
-      .nav-tab.active {
-        color: #fff;
-        background: rgba(255, 255, 255, 0.13);
-        border-bottom-color: transparent;
-      }
-      .nav-tab:hover { color: #fff; }
+      .main { padding: 16px 14px calc(104px + env(safe-area-inset-bottom, 0px)); }
       .card { padding: 16px; }
       .toast-host { bottom: calc(84px + env(safe-area-inset-bottom, 0px)); right: 12px; left: 12px; max-width: none; }
     }
@@ -2476,7 +2504,7 @@
             (inLeague ? (
               '<nav class="nav"><div class="nav-in">' +
                 tabs.map(function (t) {
-                  return '<button type="button" class="nav-tab' + (state.session.tab === t[0] ? ' active' : '') + '" data-action="nav-tab" data-val="' + t[0] + '">' + t[1] + ' ' + t[2] + '</button>';
+                  return '<button type="button" class="nav-tab' + (state.session.tab === t[0] ? ' active' : '') + '" data-action="nav-tab" data-val="' + t[0] + '">' + t[1] + '<span class="nav-label">' + t[2] + '</span></button>';
                 }).join('') +
               '</div></nav>'
             ) : '') +
