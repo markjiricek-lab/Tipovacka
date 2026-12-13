@@ -1,0 +1,3847 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b0d13" />
+  <meta name="theme-color" media="(prefers-color-scheme: light)" content="#0b0d13" />
+  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0b0d13" />
+  <meta name="color-scheme" content="dark" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Tipovačka" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black" />
+  <title>Tipovačka</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0b0d13;
+      --bg-2: #12151f;
+      --bg-3: #1a1e2c;
+      --bg-4: #22273a;
+      --border: #252a3d;
+      --border-2: #343b54;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --dim: #64748b;
+      --red: #e10600;
+      --red-h: #ff1e17;
+      --green: #22c55e;
+      --gold: #f59e0b;
+      --blue: #3b82f6;
+      --radius: 12px;
+      --radius-sm: 8px;
+      --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    html {
+      background: #0b0d13 !important;
+      background-color: #0b0d13 !important;
+      height: auto;
+      width: 100%;
+      overflow-x: clip;
+      overflow-y: auto;
+      overscroll-behavior-x: none;
+      touch-action: pan-y;
+      -webkit-text-size-adjust: 100%;
+    }
+    body {
+      background: #0b0d13 !important;
+      background-color: #0b0d13 !important;
+      color: var(--text);
+      font-family: var(--font);
+      font-size: 14px;
+      line-height: 1.45;
+      min-height: 100%;
+      width: 100%;
+      overflow-x: clip;
+      overflow-y: visible;
+      overscroll-behavior-x: none;
+      touch-action: pan-y;
+      -webkit-overflow-scrolling: touch;
+      -webkit-font-smoothing: antialiased;
+    }
+    #app {
+      width: 100%;
+      overflow-x: clip;
+    }
+    button, input, select, textarea { font-family: inherit; color: inherit; touch-action: pan-y; }
+    button { cursor: pointer; border: none; background: none; }
+    svg { display: inline-block; vertical-align: middle; flex-shrink: 0; }
+
+    /* Layout & Header */
+    .header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: #0b0d13;
+      padding-top: calc(env(safe-area-inset-top, 0px) + var(--top-guard, 0px));
+      border-bottom: 1px solid var(--border);
+    }
+    @media (hover: none) and (pointer: coarse) {
+      :root { --top-guard: 76px; }
+    }
+    body.is-touch .header {
+      position: relative;
+    }
+    .header-in {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .brand { display: flex; align-items: center; gap: 9px; font-weight: 900; font-size: 15px; letter-spacing: 0.2px; }
+    .brand-tag {
+      background: var(--red);
+      color: #fff;
+      font-weight: 900;
+      font-size: 11px;
+      padding: 3px 7px;
+      border-radius: 6px;
+      letter-spacing: 0.6px;
+    }
+    .hdr-right { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: var(--bg-2);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text);
+      white-space: nowrap;
+    }
+    .pill-btn:hover { border-color: var(--border-2); background: var(--bg-3); }
+    .sync-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--dim); flex-shrink: 0; }
+    .sync-dot.ok { background: var(--green); box-shadow: 0 0 8px var(--green); }
+    .sync-dot.saving { background: var(--gold); box-shadow: 0 0 8px var(--gold); }
+    .sync-dot.err { background: var(--red); box-shadow: 0 0 8px var(--red); }
+
+    .nav {
+      border-top: 1px solid var(--border);
+      background: #0e111a;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      touch-action: pan-x pan-y;
+      scrollbar-width: none;
+    }
+    .nav * { touch-action: pan-x pan-y; }
+    .nav::-webkit-scrollbar { display: none; }
+    .nav-in {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 0 10px;
+      display: flex;
+      gap: 2px;
+    }
+    .nav-tab {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 11px 13px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--muted);
+      border-bottom: 2px solid transparent;
+      white-space: nowrap;
+      transition: color 0.15s, border-color 0.15s;
+    }
+    .nav-tab:hover { color: var(--text); }
+    .nav-tab.active { color: var(--text); border-bottom-color: var(--red); }
+
+    .main { max-width: 1180px; margin: 0 auto; padding: 16px 14px 84px; }
+
+    /* Cards & Grids */
+    .card {
+      background: var(--bg-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 15px;
+      margin-bottom: 14px;
+    }
+    .card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+    .card-title { font-size: 15px; font-weight: 800; display: flex; align-items: center; gap: 7px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+    @media (max-width: 860px) { .grid-2, .grid-3 { grid-template-columns: 1fr; } }
+
+    .row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .between { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+    .mt1 { margin-top: 6px; }
+    .mt2 { margin-top: 12px; }
+    .mb1 { margin-bottom: 6px; }
+    .mb2 { margin-bottom: 12px; }
+    .sm { font-size: 12px; }
+    .muted { color: var(--muted); }
+
+    /* Buttons & Inputs */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 14px;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      font-weight: 700;
+      transition: background 0.15s, border-color 0.15s, opacity 0.15s;
+      white-space: nowrap;
+    }
+    .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+    .btn-sm { padding: 6px 10px; font-size: 12px; }
+    .btn-primary { background: var(--red); color: #fff; }
+    .btn-primary:hover:not(:disabled) { background: var(--red-h); }
+    .btn-sec { background: var(--bg-3); border: 1px solid var(--border); color: var(--text); }
+    .btn-sec:hover:not(:disabled) { background: var(--bg-4); border-color: var(--border-2); }
+    .btn-danger { background: rgba(239, 68, 68, 0.14); border: 1px solid rgba(239, 68, 68, 0.4); color: #fca5a5; }
+    .btn-danger:hover:not(:disabled) { background: rgba(239, 68, 68, 0.24); }
+    .btn-ghost { background: transparent; color: var(--muted); padding: 6px 8px; }
+    .btn-ghost:hover:not(:disabled) { color: var(--text); background: var(--bg-3); }
+
+    .field { margin-bottom: 11px; }
+    .field label { display: block; font-size: 12px; font-weight: 700; color: var(--muted); margin-bottom: 5px; }
+    input, select, textarea {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 9px 11px;
+      font-size: var(--input-fs, 16px) !important;
+      color: var(--text);
+      outline: none;
+    }
+    input:focus, select:focus, textarea:focus { border-color: var(--red); }
+    textarea { resize: vertical; min-height: 76px; }
+    select option { background: var(--bg-2); color: var(--text); }
+
+    /* Badges */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.2px;
+      white-space: nowrap;
+    }
+    .b-open { background: rgba(34, 197, 94, 0.14); color: #4ade80; border: 1px solid rgba(34, 197, 94, 0.35); }
+    .b-locked { background: rgba(239, 68, 68, 0.14); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.35); }
+    .b-sprint { background: rgba(245, 158, 11, 0.15); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.35); }
+    .b-classic { background: var(--bg-3); color: var(--muted); border: 1px solid var(--border); }
+    .b-gold { background: rgba(245, 158, 11, 0.18); color: #fcd34d; border: 1px solid rgba(245, 158, 11, 0.45); }
+
+    /* Hall of Fame Detail */
+    .hof-detail {
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+    }
+
+    /* Auth */
+    .auth-wrap {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: calc(20px + env(safe-area-inset-top, 0px)) 14px calc(20px + env(safe-area-inset-bottom, 0px));
+      background: #0b0d13;
+    }
+    .auth-card {
+      width: 100%;
+      max-width: 390px;
+      background: var(--bg-2);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 22px;
+    }
+    .seg {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 4px;
+      margin-bottom: 16px;
+    }
+    .seg-btn {
+      padding: 8px;
+      border-radius: 7px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+    .seg-btn.active { background: var(--bg-3); color: var(--text); }
+    .auth-err {
+      margin-top: 10px;
+      padding: 9px 11px;
+      border-radius: var(--radius-sm);
+      background: rgba(239, 68, 68, 0.14);
+      border: 1px solid rgba(239, 68, 68, 0.45);
+      color: #fca5a5;
+      font-size: 12.5px;
+      font-weight: 700;
+      text-align: center;
+    }
+    .auth-sync {
+      margin-top: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+
+    /* Tables */
+    .tbl-wrap { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; touch-action: pan-x pan-y; }
+    .tbl-wrap * { touch-action: pan-x pan-y; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { padding: 9px 10px; text-align: left; border-bottom: 1px solid var(--border); white-space: nowrap; }
+    th { font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px; color: var(--muted); font-weight: 800; background: rgba(11, 13, 19, 0.45); }
+    tr:last-child td { border-bottom: none; }
+    .pos-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      font-weight: 900;
+      font-size: 12px;
+      background: var(--bg-3);
+      color: var(--muted);
+    }
+    .pos-1 { background: rgba(245, 158, 11, 0.22); color: #fcd34d; }
+    .pos-2 { background: rgba(226, 232, 240, 0.16); color: #e2e8f0; }
+    .pos-3 { background: rgba(251, 146, 60, 0.18); color: #fdba74; }
+    .hit-cell { background: rgba(34, 197, 94, 0.14); color: #86efac; font-weight: 800; }
+
+    /* Driver code tag */
+    .drv-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 700;
+    }
+    .drv-bar {
+      width: 3px;
+      height: 14px;
+      border-radius: 2px;
+      background: var(--c, #64748b);
+      flex-shrink: 0;
+    }
+    .drv-code {
+      display: inline-block;
+      font-size: 10.5px;
+      font-weight: 900;
+      letter-spacing: 0.4px;
+      padding: 1px 5px;
+      border-radius: 4px;
+      background: var(--bg-3);
+      border: 1px solid var(--border-2);
+      color: #e2e8f0;
+    }
+    .drv-num { font-size: 11px; color: var(--dim); font-weight: 700; }
+
+    /* Tip / Result Slots */
+    .slot-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 7px;
+    }
+    .slot-btn {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 9px 11px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      text-align: left;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .slot-btn:hover:not(:disabled) { border-color: var(--border-2); background: #101420; }
+    .slot-btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .slot-pos {
+      font-size: 11px;
+      font-weight: 900;
+      color: var(--muted);
+      min-width: 30px;
+    }
+    .slot-val { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .slot-arrows { display: flex; gap: 3px; flex-shrink: 0; }
+    .arrow-btn {
+      width: 30px;
+      height: 36px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 7px;
+      background: var(--bg-3);
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+    .arrow-btn:hover:not(:disabled) { background: var(--bg-4); color: var(--text); border-color: var(--border-2); }
+    .arrow-btn:disabled { opacity: 0.3; cursor: not-allowed; }
+
+    /* Podium & Charts */
+    .podium-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-bottom: 12px; }
+    @media (max-width: 640px) { .podium-grid { grid-template-columns: 1fr; } }
+    .podium-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      text-align: center;
+    }
+    .podium-1 { border-color: rgba(245, 158, 11, 0.45); background: rgba(245, 158, 11, 0.06); }
+    .podium-2 { border-color: rgba(226, 232, 240, 0.32); }
+    .podium-3 { border-color: rgba(251, 146, 60, 0.38); }
+
+    .chart-controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+    .chart-svg-box {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px;
+    }
+    .chart-svg-box svg { width: 100%; height: auto; display: block; }
+    .chart-snap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 10px;
+    }
+    .snap-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 8px;
+      border-radius: 6px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--c, #64748b);
+      font-size: 11.5px;
+    }
+
+    /* Subtabs */
+    .subtabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 14px; }
+    .subtab {
+      padding: 7px 12px;
+      border-radius: 8px;
+      background: var(--bg-2);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+    .subtab.active { background: var(--red); border-color: var(--red); color: #fff; }
+
+    /* Modal */
+    .modal-bg {
+      position: fixed;
+      inset: 0;
+      z-index: 90;
+      background: rgba(5, 7, 11, 0.86);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+    }
+    .modal-box {
+      width: 100%;
+      max-width: 520px;
+      max-height: 86vh;
+      display: flex;
+      flex-direction: column;
+      background: var(--bg-2);
+      border: 1px solid var(--border-2);
+      border-radius: 14px;
+      overflow: hidden;
+    }
+    .modal-head {
+      padding: 13px 15px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .modal-body {
+      padding: 14px 15px;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior: contain;
+    }
+    .team-group { margin-bottom: 12px; }
+    .team-group-title {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: var(--muted);
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .team-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--c, #64748b); }
+    .pick-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
+    @media (max-width: 480px) { .pick-grid { grid-template-columns: 1fr; } }
+    .pick-btn {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 9px 10px;
+      border-radius: 8px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      text-align: left;
+    }
+    .pick-btn:hover { border-color: var(--border-2); background: var(--bg-3); }
+    .pick-btn.selected { border-color: var(--red); background: rgba(225, 6, 0, 0.14); }
+    .pick-btn.used { opacity: 0.55; }
+
+    /* Toast */
+    .toast-host {
+      position: fixed;
+      bottom: 16px;
+      right: 16px;
+      z-index: 120;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-width: 340px;
+      pointer-events: none;
+    }
+    .toast {
+      background: var(--bg-3);
+      border: 1px solid var(--border-2);
+      border-left: 4px solid var(--green);
+      color: var(--text);
+      padding: 10px 13px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+    }
+    .toast.err { border-left-color: var(--red); }
+    .toast.info { border-left-color: var(--blue); }
+
+    .code-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 11.5px;
+      max-height: 240px;
+      overflow: auto;
+      touch-action: pan-x pan-y;
+      white-space: pre;
+      color: #cbd5e1;
+    }
+  </style>
+</head>
+<body>
+  <div id="app"></div>
+  <div id="modalRoot"></div>
+  <div id="toastHost" class="toast-host"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // ======================================================================
+      // 0. GOOGLE DISK WEB APP URL (PRO GOOGLE SITES)
+      // ======================================================================
+      const GOOGLE_DRIVE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzCZw5hjd5UvNCgNycw9JEtvJbpx4WpoqP1Wq1vp5g0NFzCCCgFfLdSVJgjA5JeWtMe/exec";
+
+      const DB_KEY = 'tipovacka_db_v3';
+      const DRIVE_URL_KEY = 'tipovacka_drive_url_v3';
+      const MAREK_PW_RESET_KEY = 'marek_pw_reset_20261213';
+
+      function safeGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+      function safeSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+
+      function esc(s) {
+        return String(s == null ? '' : s)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      const ICONS = {
+        trophy: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>',
+        flag: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>',
+        grid: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>',
+        award: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/></svg>',
+        book: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>',
+        settings: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>',
+        user: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>',
+        logout: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>',
+        plus: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>',
+        x: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>',
+        trash: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>',
+        copy: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>',
+        download: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>',
+        chart: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>',
+        chevUp: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"/></svg>',
+        chevDown: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>',
+        clock: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>'
+      };
+
+      const PLAYER_COLORS = [
+        '#ef4444', '#f59e0b', '#22c55e', '#3b82f6', '#a855f7', '#ec4899',
+        '#14b8a6', '#eab308', '#6366f1', '#f97316', '#06b6d4', '#84cc16',
+        '#e879f9', '#fb7185'
+      ];
+
+      // ======================================================================
+      // 1. DEFAULT DATA (F1 2027 & STOCK CAR PRO 2026)
+      // ======================================================================
+      const F1_2027_TEAMS = [
+        { name: 'McLaren', color: '#ff8000' },
+        { name: 'Ferrari', color: '#e8002d' },
+        { name: 'Red Bull', color: '#3671c6' },
+        { name: 'Mercedes', color: '#27f4d2' },
+        { name: 'Aston Martin', color: '#229971' },
+        { name: 'Alpine', color: '#ff87bc' },
+        { name: 'Haas', color: '#b6babd' },
+        { name: 'Racing Bulls', color: '#6692ff' },
+        { name: 'Williams', color: '#64c4ff' },
+        { name: 'Audi', color: '#ff2d00' },
+        { name: 'Cadillac', color: '#c5a059' }
+      ];
+
+      const F1_2027_DRIVERS = [
+        { name: 'Lando Norris', code: 'NOR', num: '1', team: 'McLaren' },
+        { name: 'Oscar Piastri', code: 'PIA', num: '81', team: 'McLaren' },
+        { name: 'Charles Leclerc', code: 'LEC', num: '16', team: 'Ferrari' },
+        { name: 'Lewis Hamilton', code: 'HAM', num: '44', team: 'Ferrari' },
+        { name: 'Max Verstappen', code: 'VER', num: '3', team: 'Red Bull' },
+        { name: 'Isack Hadjar', code: 'HAD', num: '6', team: 'Red Bull' },
+        { name: 'George Russell', code: 'RUS', num: '63', team: 'Mercedes' },
+        { name: 'Kimi Antonelli', code: 'ANT', num: '12', team: 'Mercedes' },
+        { name: 'Fernando Alonso', code: 'ALO', num: '14', team: 'Aston Martin' },
+        { name: 'Lance Stroll', code: 'STR', num: '18', team: 'Aston Martin' },
+        { name: 'Pierre Gasly', code: 'GAS', num: '10', team: 'Alpine' },
+        { name: 'Franco Colapinto', code: 'COL', num: '43', team: 'Alpine' },
+        { name: 'Oliver Bearman', code: 'BEA', num: '87', team: 'Haas' },
+        { name: 'Rafael Câmara', code: 'CAM', num: '50', team: 'Haas' },
+        { name: 'Liam Lawson', code: 'LAW', num: '30', team: 'Racing Bulls' },
+        { name: 'Arvid Lindblad', code: 'LIN', num: '41', team: 'Racing Bulls' },
+        { name: 'Alex Albon', code: 'ALB', num: '23', team: 'Williams' },
+        { name: 'Carlos Sainz', code: 'SAI', num: '55', team: 'Williams' },
+        { name: 'Nico Hülkenberg', code: 'HUL', num: '27', team: 'Audi' },
+        { name: 'Gabriel Bortoleto', code: 'BOR', num: '5', team: 'Audi' },
+        { name: 'Sergio Pérez', code: 'PER', num: '11', team: 'Cadillac' },
+        { name: 'Valtteri Bottas', code: 'BOT', num: '77', team: 'Cadillac' }
+      ];
+
+      const STOCK_CAR_2026_TEAMS = [
+        { name: 'Eurofarma RC', color: '#facc15' },
+        { name: 'A.Mattheis Vogel', color: '#2563eb' },
+        { name: 'Valda Cavaleiro Sports', color: '#10b981' },
+        { name: 'Time Lubrax TMG', color: '#22c55e' },
+        { name: 'TMG A.Mattheis', color: '#38bdf8' },
+        { name: 'RCM Motorsport', color: '#ef4444' },
+        { name: 'Sterling Racing', color: '#eab308' },
+        { name: 'Crown Racing', color: '#dc2626' },
+        { name: 'CAR Racing', color: '#f43f5e' },
+        { name: 'Blau Motorsport', color: '#3b82f6' },
+        { name: 'Scuderia Chiarelli', color: '#b91c1c' },
+        { name: 'Mercado Livre Racing', color: '#fde047' },
+        { name: 'Full Time Gazoo Racing', color: '#f87171' },
+        { name: 'Full Time Sports', color: '#4ade80' },
+        { name: 'Fittipaldi Sports', color: '#d97706' },
+        { name: 'Albatroz Racing', color: '#60a5fa' }
+      ];
+
+      const STOCK_CAR_2026_DRIVERS = [
+        { name: 'Felipe Fraga', code: 'FRA', num: '1', team: 'Eurofarma RC' },
+        { name: 'Gaetano Di Mauro', code: 'DMA', num: '11', team: 'Eurofarma RC' },
+        { name: 'Gabriel Casagrande', code: 'CAS', num: '83', team: 'A.Mattheis Vogel' },
+        { name: 'Lucas Foresti', code: 'FOR', num: '12', team: 'A.Mattheis Vogel' },
+        { name: 'Guilherme Salas', code: 'SAL', num: '85', team: 'Valda Cavaleiro Sports' },
+        { name: 'Ricardo Maurício', code: 'MAU', num: '90', team: 'Valda Cavaleiro Sports' },
+        { name: 'Júlio Campos', code: 'CAM', num: '4', team: 'Time Lubrax TMG' },
+        { name: 'Felipe Massa', code: 'MAS', num: '19', team: 'Time Lubrax TMG' },
+        { name: 'Enzo Elias', code: 'ELI', num: '73', team: 'TMG A.Mattheis' },
+        { name: 'Renan Guerra', code: 'GUE', num: '27', team: 'TMG A.Mattheis' },
+        { name: 'Sérgio Sette Câmara', code: 'SET', num: '7', team: 'RCM Motorsport' },
+        { name: 'Zezinho Muggiati', code: 'MUG', num: '38', team: 'RCM Motorsport' },
+        { name: 'Felipe Baptista', code: 'BAP', num: '121', team: 'Sterling Racing' },
+        { name: 'Vicente Orige', code: 'ORI', num: '444', team: 'Sterling Racing' },
+        { name: 'Arthur Leist', code: 'LEI', num: '81', team: 'Crown Racing' },
+        { name: 'Lucas Kohl', code: 'KOH', num: '95', team: 'Crown Racing' },
+        { name: 'Léo Reis', code: 'LRE', num: '293', team: 'CAR Racing' },
+        { name: 'Rafa Reis', code: 'RRE', num: '301', team: 'CAR Racing' },
+        { name: 'Daniel Serra', code: 'SER', num: '29', team: 'Blau Motorsport' },
+        { name: 'Allam Khodair', code: 'KHO', num: '18', team: 'Blau Motorsport' },
+        { name: 'Cacá Bueno', code: 'BUE', num: '0', team: 'Scuderia Chiarelli' },
+        { name: 'André Moraes Jr.', code: 'MOR', num: '22', team: 'Scuderia Chiarelli' },
+        { name: 'César Ramos', code: 'RAM', num: '30', team: 'Mercado Livre Racing' },
+        { name: 'Thiago Camilo', code: 'CML', num: '21', team: 'Mercado Livre Racing' },
+        { name: 'Hélio Castroneves', code: 'CST', num: '06', team: 'Mercado Livre Racing' },
+        { name: 'Ricardo Zonta', code: 'ZON', num: '10', team: 'Full Time Gazoo Racing' },
+        { name: 'Alfredinho Ibiapina', code: 'IBI', num: '80', team: 'Full Time Gazoo Racing' },
+        { name: 'Rafael Suzuki', code: 'SUZ', num: '8', team: 'Full Time Sports' },
+        { name: 'Nelson Piquet Jr.', code: 'PIQ', num: '33', team: 'Fittipaldi Sports' },
+        { name: 'Caio Collet', code: 'COL', num: '', team: 'Fittipaldi Sports' },
+        { name: 'Felipe Barrichello Bartz / Enzo Bedani', code: 'BAR', num: '24', team: 'Albatroz Racing' }
+      ];
+
+      function emptyRaceRes(topN) {
+        return {
+          top: Array(topN || 10).fill(''),
+          pole: '',
+          fastestLap: '',
+          pitStop: '',
+          sprintPole: '',
+          sprintWinner: ''
+        };
+      }
+
+      function buildF1Calendar2027() {
+        const list = [
+          ['aus', 1, 'AUS', 'GP Austrálie', 'Melbourne', false, '2027-03-06T06:00'],
+          ['chn', 2, 'CHN', 'GP Číny', 'Šanghaj', true, '2027-03-19T08:30'],
+          ['jpn', 3, 'JPN', 'GP Japonska', 'Suzuka', false, '2027-03-27T07:00'],
+          ['bhr', 4, 'BHR', 'GP Bahrajnu', 'Sakhir', false, '2027-04-10T17:00'],
+          ['sau', 5, 'SAU', 'GP Saúdské Arábie', 'Džidda', false, '2027-04-17T19:00'],
+          ['mia', 6, 'MIA', 'GP Miami', 'Miami', true, '2027-04-30T22:30'],
+          ['can', 7, 'CAN', 'GP Kanady', 'Montreal', true, '2027-05-21T22:30'],
+          ['mon', 8, 'MON', 'GP Monaka', 'Monte Carlo', false, '2027-06-05T16:00'],
+          ['esp', 9, 'ESP', 'GP Barcelony', 'Barcelona', false, '2027-06-12T16:00'],
+          ['aut', 10, 'AUT', 'GP Rakouska', 'Spielberg', false, '2027-06-26T16:00'],
+          ['gbr', 11, 'GBR', 'GP Velké Británie', 'Silverstone', true, '2027-07-02T17:30'],
+          ['bel', 12, 'BEL', 'GP Belgie', 'Spa-Francorchamps', false, '2027-07-17T16:00'],
+          ['hun', 13, 'HUN', 'GP Maďarska', 'Hungaroring', false, '2027-07-24T16:00'],
+          ['ned', 14, 'NED', 'GP Nizozemska', 'Zandvoort', true, '2027-08-20T16:30'],
+          ['ita', 15, 'ITA', 'GP Itálie', 'Monza', false, '2027-09-04T16:00'],
+          ['mad', 16, 'ESP', 'GP Španělska', 'Madrid', false, '2027-09-11T16:00'],
+          ['aze', 17, 'AZE', 'GP Ázerbájdžánu', 'Baku', false, '2027-09-25T14:00'],
+          ['sgp', 18, 'SGP', 'GP Singapuru', 'Marina Bay', true, '2027-10-08T14:30'],
+          ['usa', 19, 'USA', 'GP USA', 'Austin', false, '2027-10-23T23:00'],
+          ['mex', 20, 'MEX', 'GP Mexika', 'Mexico City', false, '2027-10-30T22:00'],
+          ['bra', 21, 'BRA', 'GP São Paula', 'Interlagos', false, '2027-11-06T19:00'],
+          ['lvs', 22, 'USA', 'GP Las Vegas', 'Las Vegas', false, '2027-11-20T05:00'],
+          ['qat', 23, 'QAT', 'GP Kataru', 'Lusail', false, '2027-11-27T19:00'],
+          ['abu', 24, 'UAE', 'GP Abú Zabí', 'Yas Marina', false, '2027-12-04T15:00']
+        ];
+        return list.map(function (r) {
+          return {
+            id: r[0] + '-2027',
+            round: r[1],
+            country: r[2],
+            name: r[3],
+            circuit: r[4],
+            isSprint: r[5],
+            deadline: r[6],
+            isLocked: false,
+            results: emptyRaceRes(10)
+          };
+        });
+      }
+
+      const DEFAULT_PLAYERS = [
+        'Adam', 'Anet', 'Eliška', 'Honzík', 'Jarek', 'Kája',
+        'Marek', 'Matěj', 'Matyáš', 'Natka', 'Nikol', 'Terka'
+      ];
+
+      function createStockCarLeague(membersList) {
+        return {
+          id: 'stock-car-2026',
+          name: 'Stock Car Pro 2026',
+          series: 'Stock Car Pro Series',
+          seasonYear: 2026,
+          code: 'SCP2026',
+          members: (membersList && membersList.length ? membersList.slice() : DEFAULT_PLAYERS.slice()),
+          admins: ['Marek'],
+          drivers: STOCK_CAR_2026_DRIVERS.map(function (d) { return Object.assign({}, d); }),
+          teams: STOCK_CAR_2026_TEAMS.map(function (t) { return Object.assign({}, t); }),
+          races: [
+            {
+              id: 'interlagos-scp-2026',
+              round: 1,
+              country: 'BRA',
+              name: 'Interlagos',
+              circuit: 'Autódromo José Carlos Pace',
+              isSprint: true,
+              deadline: '2026-12-12T17:00',
+              isLocked: false,
+              results: emptyRaceRes(10)
+            }
+          ],
+          tips: {},
+          hallOfFame: [],
+          rules: {
+            config: {
+              topN: 10,
+              hasPole: true,
+              hasFastestLap: true,
+              hasPitStop: false,
+              hasSprint: true
+            },
+            scoring: {
+              exactTop1: 2,
+              exactOther: 1,
+              pole: 1,
+              fastestLap: 1,
+              pitStop: 1,
+              sprintPole: 1,
+              sprintWinner: 1
+            },
+            sections: [
+              {
+                title: 'Bodování závodu',
+                text: 'Přesně trefené 1. místo = 2 body. Každé další přesně trefené místo v TOP 10 = 1 bod. Bonusy (Pole position, Nejrychlejší kolo, případně Sprint Pole a Vítěz sprintu) = po 1 bodu.'
+              },
+              {
+                title: 'Uzávěrka tipů',
+                text: 'Tipy musí být uloženy před uzávěrkou závodu. Po uzávěrce už není možné tip zadat ani upravit.'
+              },
+              {
+                title: 'Rovnost bodů (Tie-break)',
+                text: 'Při shodném počtu bodů rozhoduje vyšší počet zlatých výher v jednotlivých závodech.'
+              }
+            ]
+          }
+        };
+      }
+
+      const HOF_2026_RACES = [
+        'Austrálie', 'Čína', 'Japonsko', 'Miami', 'Kanada', 'Monako',
+        'Barcelona', 'Rakousko', 'Velká Británie', 'Belgie', 'Maďarsko',
+        'Nizozemsko', 'Itálie', 'Španělsko', 'Ázerbajdžán', 'Bahrajn (MAL)',
+        'Singapur', 'USA', 'Mexiko', 'São Paulo', 'Las Vegas', 'Katar', 'Abu Zabí'
+      ];
+
+      const HOF_2026_STANDINGS = [
+        { name: 'Adam', total: 81, golds: 5, cumPoints: [4, 7, 12, 12, 20, 21, 23, 24, 26, 28, 30, 32, 34, 41, 44, 48, 51, 59, 59, 64, 68, 77, 81] },
+        { name: 'Kája', total: 62, golds: 5, cumPoints: [0, 8, 12, 13, 18, 22, 25, 30, 35, 38, 38, 42, 45, 47, 47, 51, 51, 52, 54, 54, 56, 61, 62] },
+        { name: 'Marek', total: 62, golds: 3, cumPoints: [0, 2, 8, 8, 16, 17, 17, 20, 29, 38, 38, 40, 41, 42, 42, 43, 49, 50, 53, 53, 53, 59, 62] },
+        { name: 'Matyáš', total: 58, golds: 5, cumPoints: [1, 1, 3, 8, 8, 8, 8, 8, 8, 8, 8, 9, 14, 15, 21, 21, 29, 33, 33, 37, 41, 50, 58] },
+        { name: 'Nikol', total: 56, golds: 2, cumPoints: [1, 4, 8, 12, 15, 15, 18, 24, 29, 35, 35, 38, 39, 41, 42, 43, 44, 47, 48, 49, 52, 56, 56] },
+        { name: 'Terka', total: 55, golds: 0, cumPoints: [1, 7, 7, 10, 13, 16, 17, 20, 27, 31, 31, 32, 32, 38, 41, 43, 44, 48, 49, 50, 53, 55, 55] },
+        { name: 'Honzík', total: 54, golds: 3, cumPoints: [0, 1, 1, 2, 4, 7, 10, 13, 17, 18, 20, 22, 26, 27, 32, 36, 39, 40, 41, 43, 49, 50, 54] },
+        { name: 'Anet', total: 51, golds: 4, cumPoints: [4, 5, 5, 5, 5, 9, 12, 19, 29, 33, 36, 37, 37, 38, 39, 39, 43, 46, 47, 51, 51, 51, 51] },
+        { name: 'Jarek', total: 31, golds: 1, cumPoints: [6, 9, 14, 14, 15, 16, 17, 20, 24, 26, 26, 26, 27, 28, 29, 31, 31, 31, 31, 31, 31, 31, 31] },
+        { name: 'Natka', total: 21, golds: 2, cumPoints: [0, 6, 15, 19, 21, 21, 21, 21, 21, 21, 21, 21, 21, 21, 21, 21, 21, 21, 21, 21, 21, 21, 21] },
+        { name: 'Eliška', total: 16, golds: 1, cumPoints: [0, 0, 6, 10, 10, 10, 10, 10, 11, 15, 15, 15, 15, 15, 15, 16, 16, 16, 16, 16, 16, 16, 16] },
+        { name: 'Alena', total: 14, golds: 0, cumPoints: [1, 3, 7, 7, 14, 14, 14, 14, 14, 14, 14, 14, 14, 14, 14, 14, 14, 14, 14, 14, 14, 14, 14] },
+        { name: 'Matěj', total: 7, golds: 0, cumPoints: [0, 4, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7] }
+      ];
+
+      const HOF_2026_REAL = {
+        year: 2026,
+        first: 'Adam',
+        second: 'Kája',
+        third: 'Marek',
+        firstPts: 81,
+        secondPts: 62,
+        thirdPts: 62,
+        note: 'Sezóna 2026 · tie-break 2. místo: Kája 5 zlatých vs. Marek 3',
+        races: HOF_2026_RACES,
+        standings: HOF_2026_STANDINGS
+      };
+
+      const DEFAULT_HALL_OF_FAME = [
+        HOF_2026_REAL,
+        { year: 2024, first: 'Adam', second: 'Jarek', third: 'Marek', note: '' },
+        { year: 2023, first: 'Jarek', second: 'Marek', third: 'Adam', note: '' },
+        { year: 2022, first: 'Marek', second: 'Jarek', third: 'Adam', note: '' },
+        { year: 2021, first: 'Jarek', second: 'Adam', third: 'Marek', note: '' },
+        { year: 2020, first: 'Adam', second: 'Marek', third: 'Jarek', note: '' },
+        { year: 2019, first: 'Jarek', second: 'Marek', third: 'Adam', note: '' },
+        { year: 2018, first: 'Marek', second: 'Adam', third: 'Jarek', note: '' }
+      ];
+
+      function createDefaultState() {
+        const nowIso = new Date().toISOString();
+        const users = DEFAULT_PLAYERS.map(function (name) {
+          return {
+            name: name,
+            password: '1234',
+            isGlobalAdmin: name === 'Marek',
+            createdAt: nowIso,
+            lastLoginAt: null
+          };
+        });
+
+        const defaultLeague = {
+          id: 'f1-2027',
+          name: 'F1 Tipovačka 2027',
+          series: 'Formula 1',
+          seasonYear: 2027,
+          code: 'F12027',
+          members: DEFAULT_PLAYERS.slice(),
+          admins: ['Marek'],
+          drivers: F1_2027_DRIVERS.map(function (d) { return Object.assign({}, d); }),
+          teams: F1_2027_TEAMS.map(function (t) { return Object.assign({}, t); }),
+          races: buildF1Calendar2027(),
+          tips: {},
+          hallOfFame: DEFAULT_HALL_OF_FAME.map(function (h) {
+            return Object.assign({}, h, {
+              races: Array.isArray(h.races) ? h.races.slice() : undefined,
+              standings: Array.isArray(h.standings) ? h.standings.map(function (s) { return Object.assign({}, s, { cumPoints: s.cumPoints.slice() }); }) : undefined
+            });
+          }),
+          rules: {
+            config: {
+              topN: 10,
+              hasPole: true,
+              hasFastestLap: true,
+              hasPitStop: true,
+              hasSprint: true
+            },
+            scoring: {
+              exactTop1: 2,
+              exactOther: 1,
+              pole: 1,
+              fastestLap: 1,
+              pitStop: 1,
+              sprintPole: 1,
+              sprintWinner: 1
+            },
+            sections: [
+              {
+                title: 'Bodování závodu',
+                text: 'Přesně trefené 1. místo = 2 body. Každé další přesně trefené místo (2.–10.) = 1 bod. Bonusy (Pole position, Nejrychlejší kolo, Nejrychlejší pit stop) = po 1 bodu. Ve sprintovém víkendu navíc Sprint Pole a Vítěz sprintu po 1 bodu.'
+              },
+              {
+                title: 'Uzávěrka tipů',
+                text: 'Tipy musí být uloženy před uzávěrkou závodu. Po uzávěrce už není možné tip zadat ani upravit.'
+              },
+              {
+                title: 'Rovnost bodů (Tie-break)',
+                text: 'Při shodném počtu bodů v celkovém pořadí rozhoduje vyšší počet zlatých výher (vítězství v jednotlivých závodech).'
+              }
+            ]
+          }
+        };
+
+        const initMigrations = {};
+        initMigrations[MAREK_PW_RESET_KEY] = true;
+
+        return {
+          version: 3,
+          updatedAt: nowIso,
+          migrations: initMigrations,
+          users: users,
+          leagues: [defaultLeague, createStockCarLeague(DEFAULT_PLAYERS)],
+          activityLog: [],
+          session: {
+            user: null,
+            authTab: 'login',
+            leagueId: 'f1-2027',
+            tab: 'overview',
+            adminSubTab: 'races',
+            selectedTipRaceId: 'aus-2027',
+            selectedCompareRaceId: 'aus-2027',
+            selectedAdminRaceId: 'aus-2027',
+            chartStepPoints: null,
+            chartStepRank: null
+          },
+          drive: {
+            status: 'idle',
+            lastSyncAt: null,
+            error: null
+          }
+        };
+      }
+
+      function deriveDriverCode(name) {
+        const clean = String(name || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^A-Za-z ]/g, ' ').trim();
+        if (!clean) return 'DRV';
+        const parts = clean.split(/\s+/);
+        const last = parts[parts.length - 1] || clean;
+        return last.slice(0, 3).toUpperCase();
+      }
+
+      function normalizeDriverList(drivers, leagueId) {
+        const refList = leagueId === 'stock-car-2026' ? STOCK_CAR_2026_DRIVERS : F1_2027_DRIVERS;
+        return (drivers || []).map(function (d) {
+          if (typeof d === 'string') {
+            const ref = refList.find(function (r) { return r.name.toLowerCase() === d.toLowerCase(); });
+            return ref ? Object.assign({}, ref) : { name: d, code: deriveDriverCode(d), num: '', team: 'Ostatní' };
+          }
+          const ref = refList.find(function (r) { return r.name.toLowerCase() === String(d.name || '').toLowerCase(); });
+          const code = String(d.code || d.ini || d.abbr || (ref && ref.code) || deriveDriverCode(d.name)).toUpperCase().slice(0, 4);
+          const num = d.num != null && String(d.num) !== '' ? String(d.num) : (ref ? ref.num : '');
+          const team = d.team || (ref && ref.team) || 'Ostatní';
+          return { name: String(d.name || ''), code: code, num: num, team: team };
+        }).filter(function (d) { return d.name; });
+      }
+
+      function needsHofMigration(lg) {
+        if (!lg || lg.id !== 'f1-2027' || !Array.isArray(lg.hallOfFame)) return false;
+        const has2025 = lg.hallOfFame.some(function (h) { return h && Number(h.year) === 2025; });
+        const rec2026 = lg.hallOfFame.find(function (h) { return h && Number(h.year) === 2026; });
+        const stale2026 = !rec2026 ||
+          (rec2026.first === 'Marek' && rec2026.second === 'Adam' && rec2026.third === 'Jarek') ||
+          !Array.isArray(rec2026.standings) || !rec2026.standings.length ||
+          !Array.isArray(rec2026.races) || !rec2026.races.length;
+        return has2025 || stale2026;
+      }
+
+      function migrateHallOfFame(lg) {
+        if (!lg || lg.id !== 'f1-2027') return false;
+        if (!Array.isArray(lg.hallOfFame)) lg.hallOfFame = DEFAULT_HALL_OF_FAME.map(function (h) { return Object.assign({}, h); });
+        let changed = false;
+        const beforeLen = lg.hallOfFame.length;
+        lg.hallOfFame = lg.hallOfFame.filter(function (h) { return h && Number(h.year) !== 2025; });
+        if (lg.hallOfFame.length !== beforeLen) changed = true;
+
+        const idx2026 = lg.hallOfFame.findIndex(function (h) { return h && Number(h.year) === 2026; });
+        if (idx2026 === -1) {
+          lg.hallOfFame.unshift(Object.assign({}, HOF_2026_REAL));
+          changed = true;
+        } else {
+          const cur = lg.hallOfFame[idx2026];
+          if (cur.first === 'Marek' && cur.second === 'Adam' && cur.third === 'Jarek') {
+            lg.hallOfFame[idx2026] = Object.assign({}, HOF_2026_REAL);
+            changed = true;
+          } else {
+            if (!Array.isArray(cur.races) || !cur.races.length) {
+              cur.races = HOF_2026_RACES.slice();
+              changed = true;
+            }
+            if (!Array.isArray(cur.standings) || !cur.standings.length) {
+              cur.standings = HOF_2026_STANDINGS.map(function (s) { return Object.assign({}, s, { cumPoints: s.cumPoints.slice() }); });
+              changed = true;
+            }
+          }
+        }
+        return changed;
+      }
+
+      function sanitizeState(raw) {
+        const def = createDefaultState();
+        if (!raw || typeof raw !== 'object') return def;
+        const s = Object.assign({}, def, raw);
+        s.session = Object.assign({}, def.session, raw.session || {});
+        s.drive = Object.assign({}, def.drive, raw.drive || {});
+        s.migrations = Object.assign({}, (raw.migrations && typeof raw.migrations === 'object') ? raw.migrations : {});
+        if (s.users && !Array.isArray(s.users) && typeof s.users === 'object') {
+          s.users = Object.keys(s.users).map(function (k) {
+            const u = s.users[k] || {};
+            return Object.assign({ name: u.name || k }, u);
+          });
+        }
+        if (!Array.isArray(s.users) || !s.users.length) {
+          s.users = def.users;
+        } else {
+          s.users = s.users.map(function (u) {
+            if (!u || typeof u !== 'object') return null;
+            const pw = u.password != null ? String(u.password) : (u.pw != null ? String(u.pw) : '1234');
+            return Object.assign({}, u, {
+              name: String(u.name || '').trim(),
+              password: pw
+            });
+          }).filter(function (u) { return u && u.name; });
+          if (!s.users.length) s.users = def.users;
+        }
+
+        // Jednorázový reset Markova hesla na 1234
+        if (!s.migrations[MAREK_PW_RESET_KEY]) {
+          const marekAcc = s.users.find(function (u) { return String(u.name || '').trim().toLowerCase() === 'marek'; });
+          if (marekAcc) {
+            marekAcc.password = '1234';
+            marekAcc.isGlobalAdmin = true;
+          } else {
+            s.users.push({
+              name: 'Marek',
+              password: '1234',
+              isGlobalAdmin: true,
+              createdAt: new Date().toISOString(),
+              lastLoginAt: null
+            });
+          }
+          s.migrations[MAREK_PW_RESET_KEY] = true;
+        }
+
+        if (!Array.isArray(s.activityLog)) s.activityLog = [];
+        if (!Array.isArray(s.leagues) || !s.leagues.length) s.leagues = def.leagues;
+
+        // Purge league named "test"
+        s.leagues = s.leagues.filter(function (lg) {
+          return lg && String(lg.name || '').trim().toLowerCase() !== 'test';
+        });
+        if (!s.leagues.length) s.leagues = def.leagues;
+
+        // Ensure Stock Car Pro 2026 exists
+        const hasStockCar = s.leagues.some(function (lg) { return lg && lg.id === 'stock-car-2026'; });
+        if (!hasStockCar) {
+          const allUserNames = s.users.map(function (u) { return u.name; });
+          s.leagues.push(createStockCarLeague(allUserNames));
+        }
+
+        s.leagues.forEach(function (lg) {
+          if (!Array.isArray(lg.members)) lg.members = DEFAULT_PLAYERS.slice();
+          if (!Array.isArray(lg.admins)) lg.admins = ['Marek'];
+          if (!Array.isArray(lg.races)) lg.races = [];
+          if (!lg.tips || typeof lg.tips !== 'object') lg.tips = {};
+          if (!Array.isArray(lg.hallOfFame)) lg.hallOfFame = [];
+          lg.drivers = normalizeDriverList(lg.drivers, lg.id);
+          if (!Array.isArray(lg.teams) || !lg.teams.length) {
+            lg.teams = lg.id === 'stock-car-2026'
+              ? STOCK_CAR_2026_TEAMS.map(function (t) { return Object.assign({}, t); })
+              : F1_2027_TEAMS.map(function (t) { return Object.assign({}, t); });
+          }
+          if (lg.id === 'f1-2027') {
+            migrateHallOfFame(lg);
+          }
+          if (!lg.rules || typeof lg.rules !== 'object') lg.rules = def.leagues[0].rules;
+          if (!lg.rules.config) lg.rules.config = def.leagues[0].rules.config;
+          if (!lg.rules.scoring) lg.rules.scoring = def.leagues[0].rules.scoring;
+          if (!Array.isArray(lg.rules.sections)) lg.rules.sections = def.leagues[0].rules.sections;
+          lg.rules.sections = lg.rules.sections.map(function (sec) {
+            if (!sec) return sec;
+            const title = String(sec.title || '');
+            const text = String(sec.text || '');
+            if (title.toLowerCase().indexOf('modr') !== -1 || text.toLowerCase().indexOf('modr') !== -1) {
+              if (title.toLowerCase().indexOf('uzávěrk') !== -1) {
+                return { title: 'Uzávěrka tipů', text: 'Tipy musí být uloženy před uzávěrkou závodu. Po uzávěrce už není možné tip zadat ani upravit.' };
+              }
+              if (title.toLowerCase().indexOf('rovnost') !== -1 || title.toLowerCase().indexOf('tie-break') !== -1) {
+                return { title: 'Rovnost bodů (Tie-break)', text: 'Při shodném počtu bodů v celkovém pořadí rozhoduje vyšší počet zlatých výher (vítězství v jednotlivých závodech).' };
+              }
+            }
+            return sec;
+          });
+          const topN = lg.rules.config.topN || 10;
+          lg.races.forEach(function (r) {
+            if (!r.results) r.results = emptyRaceRes(topN);
+            if (!Array.isArray(r.results.top)) r.results.top = Array(topN).fill('');
+            while (r.results.top.length < topN) r.results.top.push('');
+          });
+        });
+
+        if (s.session.leagueId && !s.leagues.some(function (l) { return l.id === s.session.leagueId; })) {
+          s.session.leagueId = s.leagues[0] ? s.leagues[0].id : null;
+        }
+        return s;
+      }
+
+      let state = (function () {
+        try {
+          const saved = safeGet(DB_KEY);
+          if (saved) return sanitizeState(JSON.parse(saved));
+        } catch (e) {}
+        return createDefaultState();
+      })();
+
+      let activeModal = null;
+      let logFilterUser = '';
+      let logFilterAction = '';
+      let pickerSearch = '';
+      let pendingDeleteRaceId = null;
+      let pendingDeleteLeagueId = null;
+      let expandedHofYears = {};
+      let hofChartStep = {};
+
+      function getDriveUrl() {
+        const stored = safeGet(DRIVE_URL_KEY);
+        if (stored && stored.trim()) return stored.trim();
+        return (GOOGLE_DRIVE_SCRIPT_URL || '').trim();
+      }
+
+      function saveLocalOnly() {
+        safeSet(DB_KEY, JSON.stringify(state));
+      }
+
+      function toast(msg, kind) {
+        const host = document.getElementById('toastHost');
+        if (!host) return;
+        const el = document.createElement('div');
+        el.className = 'toast' + (kind === 'err' ? ' err' : kind === 'info' ? ' info' : '');
+        el.textContent = msg;
+        host.appendChild(el);
+        setTimeout(function () {
+          if (el.parentNode) el.parentNode.removeChild(el);
+        }, 3200);
+      }
+
+      function getLeague() {
+        if (!state.session.leagueId) return null;
+        return state.leagues.find(function (l) { return l.id === state.session.leagueId; }) || null;
+      }
+
+      function isLeagueAdmin(league) {
+        if (!state.session.user) return false;
+        const u = state.users.find(function (x) { return x.name === state.session.user; });
+        if (u && u.isGlobalAdmin) return true;
+        return Boolean(league && Array.isArray(league.admins) && league.admins.indexOf(state.session.user) !== -1);
+      }
+
+      function isGlobalAdmin() {
+        if (!state.session.user) return false;
+        const u = state.users.find(function (x) { return x.name === state.session.user; });
+        return Boolean(u && u.isGlobalAdmin);
+      }
+
+      // ======================================================================
+      // 2. HELPERS, COUNTDOWN & SCORING
+      // ======================================================================
+      function isRaceClosed(race) {
+        if (!race) return true;
+        if (race.isLocked) return true;
+        if (!race.deadline) return false;
+        const ts = Date.parse(race.deadline);
+        if (isNaN(ts)) return false;
+        return Date.now() >= ts;
+      }
+
+      function formatCountdown(deadlineStr) {
+        if (!deadlineStr) return 'Bez uzávěrky';
+        const ts = Date.parse(deadlineStr);
+        if (isNaN(ts)) return deadlineStr;
+        const diff = ts - Date.now();
+        if (diff <= 0) return 'Uzavřeno';
+        const sec = Math.floor(diff / 1000);
+        const d = Math.floor(sec / 86400);
+        const h = Math.floor((sec % 86400) / 3600);
+        const m = Math.floor((sec % 3600) / 60);
+        const s = sec % 60;
+        if (d > 0) return d + 'd ' + h + 'h ' + m + 'm';
+        if (h > 0) return h + 'h ' + m + 'm ' + s + 's';
+        return m + 'm ' + s + 's';
+      }
+
+      function hasRaceResults(race) {
+        if (!race || !race.results) return false;
+        const r = race.results;
+        return Boolean(
+          (Array.isArray(r.top) && r.top.some(Boolean)) ||
+          r.pole || r.fastestLap || r.pitStop || r.sprintPole || r.sprintWinner
+        );
+      }
+
+      function maxPointsForRace(league, race) {
+        const cfg = (league.rules && league.rules.config) || {};
+        const sc = (league.rules && league.rules.scoring) || {};
+        const topN = cfg.topN || 10;
+        let max = (sc.exactTop1 || 2) + Math.max(0, topN - 1) * (sc.exactOther || 1);
+        if (cfg.hasPole) max += (sc.pole || 1);
+        if (cfg.hasFastestLap) max += (sc.fastestLap || 1);
+        if (cfg.hasPitStop) max += (sc.pitStop || 1);
+        if (cfg.hasSprint && race && race.isSprint) {
+          max += (sc.sprintPole || 1) + (sc.sprintWinner || 1);
+        }
+        return max;
+      }
+
+      function scoreTip(league, race, tip) {
+        if (!race || !hasRaceResults(race) || !tip) return 0;
+        const cfg = (league.rules && league.rules.config) || {};
+        const sc = (league.rules && league.rules.scoring) || {};
+        const topN = cfg.topN || 10;
+        const res = race.results;
+        let pts = 0;
+
+        for (let i = 0; i < topN; i++) {
+          const official = res.top && res.top[i];
+          const guessed = tip.top && tip.top[i];
+          if (official && guessed && official === guessed) {
+            pts += i === 0 ? (sc.exactTop1 || 2) : (sc.exactOther || 1);
+          }
+        }
+        if (cfg.hasPole && res.pole && tip.pole && res.pole === tip.pole) pts += (sc.pole || 1);
+        if (cfg.hasFastestLap && res.fastestLap && tip.fastestLap && res.fastestLap === tip.fastestLap) pts += (sc.fastestLap || 1);
+        if (cfg.hasPitStop && res.pitStop && tip.pitStop && res.pitStop === tip.pitStop) pts += (sc.pitStop || 1);
+        if (cfg.hasSprint && race.isSprint) {
+          if (res.sprintPole && tip.sprintPole && res.sprintPole === tip.sprintPole) pts += (sc.sprintPole || 1);
+          if (res.sprintWinner && tip.sprintWinner && res.sprintWinner === tip.sprintWinner) pts += (sc.sprintWinner || 1);
+        }
+        return pts;
+      }
+
+      function getDriverObj(league, name) {
+        if (!name || !league) return null;
+        return (league.drivers || []).find(function (d) { return d.name === name; }) || null;
+      }
+
+      function getTeamColor(league, teamName) {
+        if (!teamName || !league) return '#64748b';
+        const t = (league.teams || []).find(function (x) { return x.name === teamName; });
+        return (t && t.color) || '#64748b';
+      }
+
+      function renderDriverBadge(league, name, showNum) {
+        if (!name) return '<span class="muted">—</span>';
+        const d = getDriverObj(league, name);
+        const code = d ? (d.code || deriveDriverCode(d.name)) : deriveDriverCode(name);
+        const col = d ? getTeamColor(league, d.team) : '#64748b';
+        const num = showNum && d && d.num ? ' <span class="drv-num">#' + esc(d.num) + '</span>' : '';
+        return (
+          '<span class="drv-tag">' +
+            '<span class="drv-bar" style="--c:' + esc(col) + '"></span>' +
+            '<span class="drv-code">' + esc(code) + '</span>' +
+            '<span>' + esc(name) + '</span>' +
+            num +
+          '</span>'
+        );
+      }
+
+      function renderTeamBadge(league, teamName) {
+        if (!teamName) return '<span class="muted">—</span>';
+        const col = getTeamColor(league, teamName);
+        return (
+          '<span class="drv-tag">' +
+            '<span class="drv-bar" style="--c:' + esc(col) + '"></span>' +
+            '<span>' + esc(teamName) + '</span>' +
+          '</span>'
+        );
+      }
+
+      function computeStandings(league) {
+        const evaluatedRaces = (league.races || []).filter(hasRaceResults);
+        const members = (league.members || []).slice();
+        const stats = {};
+        members.forEach(function (m, idx) {
+          stats[m] = {
+            name: m,
+            color: PLAYER_COLORS[idx % PLAYER_COLORS.length],
+            total: 0,
+            golds: 0,
+            perRace: {},
+            cumPoints: [],
+            ranks: []
+          };
+        });
+
+        evaluatedRaces.forEach(function (race) {
+          const rTips = (league.tips && league.tips[race.id]) || {};
+          let bestScore = -1;
+          const scoresThisRace = {};
+          members.forEach(function (m) {
+            const tip = rTips[m];
+            const pts = scoreTip(league, race, tip);
+            scoresThisRace[m] = pts;
+            stats[m].perRace[race.id] = pts;
+            stats[m].total += pts;
+            if (pts > bestScore) bestScore = pts;
+          });
+          if (bestScore > 0) {
+            members.forEach(function (m) {
+              if (scoresThisRace[m] === bestScore) stats[m].golds += 1;
+            });
+          }
+          const snap = members.map(function (m) {
+            return { name: m, total: stats[m].total, golds: stats[m].golds };
+          }).sort(function (a, b) {
+            if (b.total !== a.total) return b.total - a.total;
+            if (b.golds !== a.golds) return b.golds - a.golds;
+            return a.name.localeCompare(b.name, 'cs');
+          });
+          snap.forEach(function (item, rIdx) {
+            stats[item.name].cumPoints.push(stats[item.name].total);
+            stats[item.name].ranks.push(rIdx + 1);
+          });
+        });
+
+        const rows = members.map(function (m) { return stats[m]; }).sort(function (a, b) {
+          if (b.total !== a.total) return b.total - a.total;
+          if (b.golds !== a.golds) return b.golds - a.golds;
+          return a.name.localeCompare(b.name, 'cs');
+        });
+
+        const remainingRaces = (league.races || []).filter(function (r) { return !hasRaceResults(r); });
+        const maxRemainingPts = remainingRaces.reduce(function (sum, r) { return sum + maxPointsForRace(league, r); }, 0);
+
+        return { rows: rows, evaluatedRaces: evaluatedRaces, remainingRaces: remainingRaces, maxRemainingPts: maxRemainingPts };
+      }
+
+      // ======================================================================
+      // 3. GOOGLE DRIVE SYNC + SINGLE-SHEET VERTICAL RACE BACKUP
+      // ======================================================================
+      function sanitizeSheetName(name) {
+        return String(name || 'Závod')
+          .replace(/[\\\/\?\*\[\]:]/g, ' ')
+          .replace(/\s+/g, ' ')
+          .trim()
+          .slice(0, 60);
+      }
+
+      function hasAnyTipsInRace(league, race) {
+        const rTips = (league.tips && league.tips[race.id]) || {};
+        return Object.keys(rTips).some(function (m) {
+          const t = rTips[m];
+          return Boolean(
+            t && (
+              (Array.isArray(t.top) && t.top.some(Boolean)) ||
+              t.pole || t.fastestLap || t.pitStop || t.sprintPole || t.sprintWinner
+            )
+          );
+        });
+      }
+
+      function buildSingleTipsBackupRows() {
+        const allRows = [
+          ['ZÁLOHA TIPŮ (všechny závody pod sebou)', 'Aktualizováno: ' + new Date().toLocaleString('cs-CZ')],
+          ['']
+        ];
+        let raceBlocks = 0;
+
+        (state.leagues || []).forEach(function (league) {
+          const cfg = (league.rules && league.rules.config) || {};
+          const topN = cfg.topN || 10;
+
+          (league.races || []).forEach(function (race) {
+            if (!hasAnyTipsInRace(league, race) && !hasRaceResults(race)) return;
+            raceBlocks += 1;
+
+            const rTips = (league.tips && league.tips[race.id]) || {};
+            const playersSet = {};
+            (league.members || []).forEach(function (m) { playersSet[m] = true; });
+            Object.keys(rTips).forEach(function (m) { playersSet[m] = true; });
+            const players = Object.keys(playersSet);
+            const res = race.results || emptyRaceRes(topN);
+            const evaluated = hasRaceResults(race);
+
+            allRows.push([
+              league.name + ' | R' + race.round + ' ' + (race.country || 'GP') + ' — ' + race.name,
+              'Uzávěrka: ' + (race.deadline || '-').replace('T', ' '),
+              isRaceClosed(race) ? 'Uzavřeno' : 'Otevřeno',
+              race.isSprint ? 'Sprint' : 'Klasický'
+            ]);
+            allRows.push(['Kategorie', 'Oficiální výsledek'].concat(players));
+
+            for (let i = 0; i < topN; i++) {
+              const row = [(i + 1) + '. místo', (res.top && res.top[i]) || '-'];
+              players.forEach(function (m) {
+                row.push((rTips[m] && rTips[m].top && rTips[m].top[i]) || '-');
+              });
+              allRows.push(row);
+            }
+
+            function addBonus(label, key) {
+              const row = [label, res[key] || '-'];
+              players.forEach(function (m) {
+                row.push((rTips[m] && rTips[m][key]) || '-');
+              });
+              allRows.push(row);
+            }
+            if (cfg.hasPole) addBonus('Pole position', 'pole');
+            if (cfg.hasFastestLap) addBonus('Nejrychlejší kolo', 'fastestLap');
+            if (cfg.hasPitStop) addBonus('Nejrychlejší pit stop (tým)', 'pitStop');
+            if (cfg.hasSprint && race.isSprint) {
+              addBonus('Sprint Pole', 'sprintPole');
+              addBonus('Vítěz sprintu', 'sprintWinner');
+            }
+
+            allRows.push(['Poslední úprava tipu', '-'].concat(players.map(function (m) {
+              return (rTips[m] && rTips[m].updatedAt) ? new Date(rTips[m].updatedAt).toLocaleString('cs-CZ') : '-';
+            })));
+            allRows.push(['BODY ZA ZÁVOD', evaluated ? 'Vyhodnoceno' : 'Čeká'].concat(players.map(function (m) {
+              return evaluated ? scoreTip(league, race, rTips[m]) : '-';
+            })));
+            allRows.push(['']);
+            allRows.push(['']);
+          });
+        });
+
+        if (raceBlocks === 0) {
+          allRows.push(['Zatím nebyly zadány žádné tipy ani výsledky.']);
+        }
+        return allRows;
+      }
+
+      function buildAllSiteSheets() {
+        const logRows = [['Čas', 'Uživatel', 'Akce', 'Liga', 'Detail']];
+        (state.activityLog || []).slice(0, 200).forEach(function (entry) {
+          logRows.push([
+            entry.time ? new Date(entry.time).toLocaleString('cs-CZ') : '',
+            entry.user || '',
+            entry.action || '',
+            entry.league || '-',
+            entry.detail || ''
+          ]);
+        });
+
+        const userRows = [['Jméno', 'Globální Admin', 'Poslední přihlášení', 'Vytvořen']];
+        (state.users || []).forEach(function (u) {
+          userRows.push([
+            u.name,
+            u.isGlobalAdmin ? 'Ano' : 'Ne',
+            u.lastLoginAt ? new Date(u.lastLoginAt).toLocaleString('cs-CZ') : '-',
+            u.createdAt ? new Date(u.createdAt).toLocaleString('cs-CZ') : '-'
+          ]);
+        });
+
+        const leagueRows = [['Liga', 'Série', 'Sezóna', 'Kód', 'Hráčů', 'Závodů', 'Admini']];
+        (state.leagues || []).forEach(function (l) {
+          leagueRows.push([l.name, l.series, l.seasonYear, l.code, (l.members || []).length, (l.races || []).length, (l.admins || []).join(', ')]);
+        });
+
+        const sheets = [
+          { name: 'Záloha tipů', rows: buildSingleTipsBackupRows() },
+          { name: 'Log aktivit', rows: logRows },
+          { name: 'Účty', rows: userRows },
+          { name: 'Přehled lig', rows: leagueRows }
+        ];
+
+        (state.leagues || []).forEach(function (l) {
+          const st = computeStandings(l);
+          const sRows = [['Pořadí', 'Hráč', 'Body', 'Zlaté výhry']];
+          st.rows.forEach(function (r, i) {
+            sRows.push([i + 1, r.name, r.total, r.golds]);
+          });
+          sheets.push({ name: sanitizeSheetName('Pořadí ' + l.name).slice(0, 30), rows: sRows });
+        });
+
+        return sheets;
+      }
+
+      function updateDrivePillInPlace() {
+        const url = getDriveUrl();
+        let dotCls = 'sync-dot';
+        let label = 'Lokální režim';
+        if (url) {
+          if (state.drive.status === 'saving') {
+            dotCls = 'sync-dot saving';
+            label = 'Ukládám...';
+          } else if (state.drive.status === 'ok') {
+            dotCls = 'sync-dot ok';
+            label = state.drive.lastSyncAt
+              ? ('Google Disk OK (' + new Date(state.drive.lastSyncAt).toLocaleTimeString('cs-CZ') + ')')
+              : 'Google Disk připojen';
+          } else if (state.drive.status === 'err') {
+            dotCls = 'sync-dot err';
+            label = 'Chyba synchronizace';
+          } else {
+            dotCls = 'sync-dot';
+            label = 'Připojování...';
+          }
+        }
+        const dot = document.getElementById('driveSyncDot');
+        const lbl = document.getElementById('driveSyncLabel');
+        if (dot && lbl) {
+          dot.className = dotCls;
+          lbl.textContent = label;
+        }
+        const aDot = document.getElementById('authSyncDot');
+        const aLbl = document.getElementById('authSyncLabel');
+        if (aDot && aLbl) {
+          aDot.className = dotCls;
+          aLbl.textContent = label;
+        }
+      }
+
+      let saveQueue = Promise.resolve();
+
+      function saveAllToDrive(eventAction, actorOverride) {
+        const url = getDriveUrl();
+        saveLocalOnly();
+        if (!url) return Promise.resolve(false);
+
+        saveQueue = saveQueue.then(function () {
+          return performDrivePush(url, eventAction, actorOverride);
+        }).catch(function () { return false; });
+        return saveQueue;
+      }
+
+      async function performDrivePush(url, eventAction, actorOverride) {
+        state.drive.status = 'saving';
+        updateDrivePillInPlace();
+
+        const sheets = buildAllSiteSheets();
+        const bodyObj = {
+          action: 'save_all',
+          eventAction: eventAction || 'SYNC',
+          actor: actorOverride || state.session.user || 'Systém',
+          pruneObsoleteSheets: true,
+          state: {
+            version: 3,
+            updatedAt: state.updatedAt,
+            migrations: state.migrations || {},
+            users: state.users,
+            leagues: state.leagues,
+            activityLog: state.activityLog
+          },
+          sheetsSummary: sheets,
+          sheets: sheets
+        };
+
+        let ok = false;
+        try {
+          const resp = await fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify(bodyObj)
+          });
+          if (resp.ok) {
+            const json = await resp.json().catch(function () { return { ok: true }; });
+            ok = Boolean(json && json.ok !== false);
+          }
+        } catch (err) {
+          try {
+            await fetch(url, {
+              method: 'POST',
+              mode: 'no-cors',
+              headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+              body: JSON.stringify(bodyObj)
+            });
+            ok = true;
+          } catch (e2) {
+            ok = false;
+          }
+        }
+
+        state.drive.status = ok ? 'ok' : 'err';
+        if (ok) state.drive.lastSyncAt = new Date().toISOString();
+        saveLocalOnly();
+        updateDrivePillInPlace();
+        return ok;
+      }
+
+      async function loadFromDrive(silent, skipRender) {
+        const url = getDriveUrl();
+        if (!url) return false;
+        let timer = null;
+        try {
+          const sep = url.indexOf('?') === -1 ? '?' : '&';
+          const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+          if (ctrl) {
+            timer = setTimeout(function () { try { ctrl.abort(); } catch (e) {} }, 8000);
+          }
+          const resp = await fetch(url + sep + 't=' + Date.now(), {
+            method: 'GET',
+            redirect: 'follow',
+            signal: ctrl ? ctrl.signal : undefined
+          });
+          if (timer) clearTimeout(timer);
+          if (!resp.ok) throw new Error('HTTP ' + resp.status);
+          const json = await resp.json();
+          if (json && json.ok === false) throw new Error(json.error || 'Chyba skriptu');
+
+          const remote = json && (json.state || json.data || ((Array.isArray(json.users) || Array.isArray(json.leagues)) ? json : null));
+          let needsMigrationPush = false;
+
+          if (remote && (Array.isArray(remote.users) || Array.isArray(remote.leagues) || (remote.users && typeof remote.users === 'object'))) {
+            const rawLeagues = Array.isArray(remote.leagues) ? remote.leagues : [];
+            const hadTestLeague = rawLeagues.some(function (lg) { return lg && String(lg.name || '').trim().toLowerCase() === 'test'; });
+            const missingStockCar = !rawLeagues.some(function (lg) { return lg && lg.id === 'stock-car-2026'; });
+            const f1Raw = rawLeagues.find(function (lg) { return lg && lg.id === 'f1-2027'; });
+            const hofNeedsFix = needsHofMigration(f1Raw);
+            const remoteMigrations = (remote.migrations && typeof remote.migrations === 'object') ? remote.migrations : {};
+            const needsMarekPwReset = !remoteMigrations[MAREK_PW_RESET_KEY];
+            if (hadTestLeague || missingStockCar || hofNeedsFix || needsMarekPwReset) needsMigrationPush = true;
+
+            const merged = sanitizeState({
+              version: 3,
+              updatedAt: remote.updatedAt || new Date().toISOString(),
+              migrations: remoteMigrations,
+              users: remote.users || state.users,
+              leagues: remote.leagues || state.leagues,
+              activityLog: remote.activityLog || state.activityLog,
+              session: state.session,
+              drive: { status: 'ok', lastSyncAt: new Date().toISOString(), error: null }
+            });
+            state = merged;
+            saveLocalOnly();
+          } else if (json && json.empty === true) {
+            state.drive.status = 'ok';
+            state.drive.lastSyncAt = new Date().toISOString();
+            needsMigrationPush = true;
+          } else {
+            state.drive.status = 'ok';
+            state.drive.lastSyncAt = new Date().toISOString();
+          }
+
+          if (needsMigrationPush) {
+            saveAllToDrive('MIGRATION', state.session.user || 'Systém');
+          }
+
+          if (!skipRender && state.session.user) {
+            const ae = document.activeElement;
+            const isTyping = ae && (ae.tagName === 'INPUT' || ae.tagName === 'TEXTAREA' || ae.tagName === 'SELECT');
+            if (!isTyping) {
+              preserveScrollAndRender();
+            } else {
+              updateDrivePillInPlace();
+            }
+          } else {
+            updateDrivePillInPlace();
+          }
+          if (!silent) toast('Čerstvá data načtena z Google Disku.');
+          return true;
+        } catch (err) {
+          if (timer) clearTimeout(timer);
+          state.drive.status = 'err';
+          state.drive.error = String(err);
+          updateDrivePillInPlace();
+          if (!silent) toast('Nepodařilo se načíst data z Google Disku.', 'err');
+          return false;
+        }
+      }
+
+      function recordAndSave(action, detail, leagueName, actorOverride) {
+        const actor = actorOverride || state.session.user || 'Návštěvník';
+        state.updatedAt = new Date().toISOString();
+        state.activityLog.unshift({
+          id: 'log_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+          time: state.updatedAt,
+          user: actor,
+          action: action,
+          league: leagueName || (getLeague() ? getLeague().name : '-'),
+          detail: detail || ''
+        });
+        if (state.activityLog.length > 300) state.activityLog = state.activityLog.slice(0, 300);
+        saveAllToDrive(action, actor);
+      }
+
+      function getAppsScriptCode() {
+        return [
+          '// =========================================================',
+          '// Tipovačka 2027 — Google Disk Backend & Záloha tipů na 1 list',
+          '// Ukládá všechny změny všech návštěvníků do Můj disk > Tipovacka',
+          '// =========================================================',
+          'const FOLDER_NAME = "Tipovacka";',
+          'const DB_FILE_NAME = "tipovacka_db.json";',
+          'const BACKUP_SHEET_NAME = "Tipovacka_Zaloha_Webu";',
+          '',
+          'function getTargetFolder_() {',
+          '  const root = DriveApp.getRootFolder();',
+          '  const folders = root.getFoldersByName(FOLDER_NAME);',
+          '  return folders.hasNext() ? folders.next() : root.createFolder(FOLDER_NAME);',
+          '}',
+          '',
+          'function getOrCreateDbFile_(folder) {',
+          '  const files = folder.getFilesByName(DB_FILE_NAME);',
+          '  return files.hasNext() ? files.next() : folder.createFile(DB_FILE_NAME, "{}", MimeType.PLAIN_TEXT);',
+          '}',
+          '',
+          'function getOrCreateBackupSheet_(folder) {',
+          '  const files = folder.getFilesByName(BACKUP_SHEET_NAME);',
+          '  if (files.hasNext()) return SpreadsheetApp.openById(files.next().getId());',
+          '  const ss = SpreadsheetApp.create(BACKUP_SHEET_NAME);',
+          '  DriveApp.getFileById(ss.getId()).moveTo(folder);',
+          '  return ss;',
+          '}',
+          '',
+          'function jsonResponse_(obj) {',
+          '  return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);',
+          '}',
+          '',
+          'function testSetup() {',
+          '  const folder = getTargetFolder_();',
+          '  getOrCreateDbFile_(folder);',
+          '  getOrCreateBackupSheet_(folder);',
+          '  Logger.log("Připraveno ve složce: " + folder.getName());',
+          '}',
+          '',
+          'function doGet(e) {',
+          '  try {',
+          '    const folder = getTargetFolder_();',
+          '    const file = getOrCreateDbFile_(folder);',
+          '    const raw = (file.getBlob().getDataAsString() || "").trim();',
+          '    if (!raw || raw === "{}") return jsonResponse_({ ok: true, empty: true, state: null });',
+          '    const parsed = JSON.parse(raw);',
+          '    return jsonResponse_({ ok: true, empty: false, state: parsed, data: parsed });',
+          '  } catch (err) {',
+          '    return jsonResponse_({ ok: false, error: String(err) });',
+          '  }',
+          '}',
+          '',
+          'function doPost(e) {',
+          '  const lock = LockService.getScriptLock();',
+          '  try {',
+          '    lock.waitLock(15000);',
+          '    if (!e || !e.postData || !e.postData.contents) return jsonResponse_({ ok: false, error: "Prázdný požadavek" });',
+          '    const body = JSON.parse(e.postData.contents);',
+          '    const folder = getTargetFolder_();',
+          '    if (body.state) {',
+          '      body.state.serverSavedAt = new Date().toISOString();',
+          '      getOrCreateDbFile_(folder).setContent(JSON.stringify(body.state));',
+          '    }',
+          '    const sheetDefs = body.sheetsSummary || body.sheets;',
+          '    if (Array.isArray(sheetDefs) && sheetDefs.length > 0) {',
+          '      const ss = getOrCreateBackupSheet_(folder);',
+          '      const allowedNames = [];',
+          '      sheetDefs.forEach(function (def) {',
+          '        const name = String(def.name || "Záloha").slice(0, 90);',
+          '        allowedNames.push(name);',
+          '        const sh = ss.getSheetByName(name) || ss.insertSheet(name);',
+          '        sh.clear();',
+          '        if (Array.isArray(def.rows) && def.rows.length > 0) {',
+          '          const maxC = def.rows.reduce(function (m, r) { return Math.max(m, Array.isArray(r) ? r.length : 1); }, 1);',
+          '          const norm = def.rows.map(function (r) {',
+          '            const row = Array.isArray(r) ? r.slice() : [r];',
+          '            while (row.length < maxC) row.push("");',
+          '            return row;',
+          '          });',
+          '          sh.getRange(1, 1, norm.length, maxC).setValues(norm);',
+          '        }',
+          '      });',
+          '      if (body.pruneObsoleteSheets && allowedNames.length > 0) {',
+          '        ss.getSheets().forEach(function (existing) {',
+          '          if (allowedNames.indexOf(existing.getName()) === -1 && ss.getSheets().length > 1) {',
+          '            ss.deleteSheet(existing);',
+          '          }',
+          '        });',
+          '      }',
+          '    }',
+          '    return jsonResponse_({ ok: true, savedAt: new Date().toISOString() });',
+          '  } catch (err) {',
+          '    return jsonResponse_({ ok: false, error: String(err) });',
+          '  } finally {',
+          '    try { lock.releaseLock(); } catch (ignore) {}',
+          '  }',
+          '}'
+        ].join('\n');
+      }
+
+      // ======================================================================
+      // 4. CHARTS (CURRENT SEASON + HALL OF FAME)
+      // ======================================================================
+      function buildChartInnerHtml(league, mode) {
+        const st = computeStandings(league);
+        const races = st.evaluatedRaces;
+        const rows = st.rows;
+        if (!races.length || !rows.length) {
+          return '<div class="muted sm" style="padding:18px;text-align:center">Graf se zobrazí po vyhodnocení prvního závodu.</div>';
+        }
+        const isRank = mode === 'rank';
+        const maxIdx = races.length - 1;
+        const prop = isRank ? 'chartStepRank' : 'chartStepPoints';
+        let step = typeof state.session[prop] === 'number' ? state.session[prop] : maxIdx;
+        if (step < 0 || step > maxIdx) step = maxIdx;
+        state.session[prop] = step;
+
+        const W = 760, H = 260, padL = 38, padR = 16, padT = 16, padB = 30;
+        const plotW = W - padL - padR;
+        const plotH = H - padT - padB;
+        const maxVal = isRank
+          ? Math.max(2, rows.length)
+          : Math.max(10, rows.reduce(function (m, r) { return Math.max(m, r.cumPoints[maxIdx] || 0); }, 0));
+
+        function xPos(i) {
+          if (races.length === 1) return padL + plotW / 2;
+          return padL + (i / maxIdx) * plotW;
+        }
+        function yPos(val) {
+          if (isRank) return padT + ((val - 1) / Math.max(1, maxVal - 1)) * plotH;
+          return padT + plotH - (val / maxVal) * plotH;
+        }
+
+        let gridLines = '';
+        const yTicks = isRank ? Math.min(rows.length, 6) : 5;
+        for (let t = 0; t <= yTicks; t++) {
+          const val = isRank
+            ? Math.round(1 + (t / Math.max(1, yTicks)) * (maxVal - 1))
+            : Math.round((t / yTicks) * maxVal);
+          const y = yPos(val);
+          gridLines += '<line x1="' + padL + '" y1="' + y.toFixed(1) + '" x2="' + (W - padR) + '" y2="' + y.toFixed(1) + '" stroke="#252a3d" stroke-dasharray="3 3" />';
+          gridLines += '<text x="' + (padL - 7) + '" y="' + (y + 4).toFixed(1) + '" fill="#64748b" font-size="10" text-anchor="end">' + (isRank ? '#' + val : val) + '</text>';
+        }
+
+        let xLabels = '';
+        races.forEach(function (rc, i) {
+          const x = xPos(i);
+          if (races.length <= 16 || i === step || i % 2 === 0 || i === maxIdx) {
+            xLabels += '<text x="' + x.toFixed(1) + '" y="' + (H - 8) + '" fill="' + (i === step ? '#f1f5f9' : '#64748b') + '" font-size="10" font-weight="' + (i === step ? '800' : '500') + '" text-anchor="middle">R' + rc.round + '</text>';
+          }
+        });
+
+        const cursorX = xPos(step);
+        let paths = '<line x1="' + cursorX.toFixed(1) + '" y1="' + padT + '" x2="' + cursorX.toFixed(1) + '" y2="' + (H - padB) + '" stroke="#e10600" stroke-width="1.5" stroke-dasharray="4 3" />';
+
+        rows.forEach(function (r) {
+          const series = isRank ? r.ranks : r.cumPoints;
+          if (!series.length) return;
+          let d = '';
+          for (let i = 0; i <= step; i++) {
+            const x = xPos(i).toFixed(1);
+            const y = yPos(series[i]).toFixed(1);
+            d += (i === 0 ? 'M' : 'L') + x + ' ' + y + ' ';
+          }
+          paths += '<path d="' + d.trim() + '" fill="none" stroke="' + r.color + '" stroke-width="2.1" stroke-linejoin="round" stroke-linecap="round" />';
+          const cx = xPos(step).toFixed(1);
+          const cy = yPos(series[step]).toFixed(1);
+          paths += '<circle cx="' + cx + '" cy="' + cy + '" r="3.6" fill="' + r.color + '" stroke="#0b0d13" stroke-width="1.2" />';
+        });
+
+        const snapRows = rows.slice().sort(function (a, b) {
+          return isRank ? (a.ranks[step] - b.ranks[step]) : ((b.cumPoints[step] || 0) - (a.cumPoints[step] || 0));
+        });
+
+        return (
+          '<div class="chart-controls">' +
+            '<div class="row">' +
+              '<button type="button" class="btn btn-sec btn-sm" data-action="chart-nav" data-mode="' + mode + '" data-val="first"' + (step === 0 ? ' disabled' : '') + '>⏮</button>' +
+              '<button type="button" class="btn btn-sec btn-sm" data-action="chart-nav" data-mode="' + mode + '" data-val="prev"' + (step === 0 ? ' disabled' : '') + '>◀</button>' +
+              '<span class="sm" style="font-weight:800;padding:0 6px">R' + races[step].round + ' · ' + esc(races[step].name) + '</span>' +
+              '<button type="button" class="btn btn-sec btn-sm" data-action="chart-nav" data-mode="' + mode + '" data-val="next"' + (step === maxIdx ? ' disabled' : '') + '>▶</button>' +
+              '<button type="button" class="btn btn-sec btn-sm" data-action="chart-nav" data-mode="' + mode + '" data-val="last"' + (step === maxIdx ? ' disabled' : '') + '>⏭</button>' +
+            '</div>' +
+            '<span class="sm muted">' + (step + 1) + ' / ' + races.length + ' závodů</span>' +
+          '</div>' +
+          '<div class="chart-svg-box">' +
+            '<svg viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="xMidYMid meet">' + gridLines + xLabels + paths + '</svg>' +
+          '</div>' +
+          '<div class="chart-snap">' +
+            snapRows.map(function (r) {
+              const val = isRank ? ('#' + r.ranks[step]) : ((r.cumPoints[step] || 0) + ' b.');
+              return '<div class="snap-item" style="--c:' + r.color + '"><span>' + esc(r.name) + '</span><strong>' + val + '</strong></div>';
+            }).join('') +
+          '</div>'
+        );
+      }
+
+      function updateChartInPlace(mode) {
+        const league = getLeague();
+        const box = document.getElementById(mode === 'rank' ? 'chartBoxRank' : 'chartBoxPoints');
+        if (league && box) {
+          box.innerHTML = buildChartInnerHtml(league, mode);
+        }
+      }
+
+      function buildHofChartInnerHtml(hofEntry, mode) {
+        const races = Array.isArray(hofEntry.races) ? hofEntry.races : [];
+        const standings = Array.isArray(hofEntry.standings) ? hofEntry.standings : [];
+        if (!races.length || !standings.length) {
+          return '<div class="muted sm" style="padding:14px;text-align:center">Podrobný vývoj po závodech není pro tuto sezónu uložen.</div>';
+        }
+
+        const isRank = mode === 'rank';
+        const maxIdx = races.length - 1;
+        const stepKey = hofEntry.year + '_' + mode;
+        let step = typeof hofChartStep[stepKey] === 'number' ? hofChartStep[stepKey] : maxIdx;
+        if (step < 0 || step > maxIdx) step = maxIdx;
+        hofChartStep[stepKey] = step;
+
+        const rows = standings.map(function (s, idx) {
+          return {
+            name: s.name,
+            color: PLAYER_COLORS[idx % PLAYER_COLORS.length],
+            cumPoints: Array.isArray(s.cumPoints) ? s.cumPoints : [],
+            golds: s.golds || 0,
+            ranks: []
+          };
+        });
+
+        for (let rIdx = 0; rIdx < races.length; rIdx++) {
+          const snap = rows.map(function (r) {
+            return { name: r.name, pts: r.cumPoints[rIdx] || 0, golds: r.golds };
+          }).sort(function (a, b) {
+            if (b.pts !== a.pts) return b.pts - a.pts;
+            if (b.golds !== a.golds) return b.golds - a.golds;
+            return a.name.localeCompare(b.name, 'cs');
+          });
+          snap.forEach(function (item, pos) {
+            const target = rows.find(function (x) { return x.name === item.name; });
+            if (target) target.ranks.push(pos + 1);
+          });
+        }
+
+        const W = 760, H = 260, padL = 38, padR = 16, padT = 16, padB = 30;
+        const plotW = W - padL - padR;
+        const plotH = H - padT - padB;
+        const maxVal = isRank
+          ? Math.max(2, rows.length)
+          : Math.max(10, rows.reduce(function (m, r) { return Math.max(m, r.cumPoints[maxIdx] || 0); }, 0));
+
+        function xPos(i) {
+          if (races.length === 1) return padL + plotW / 2;
+          return padL + (i / maxIdx) * plotW;
+        }
+        function yPos(val) {
+          if (isRank) return padT + ((val - 1) / Math.max(1, maxVal - 1)) * plotH;
+          return padT + plotH - (val / maxVal) * plotH;
+        }
+
+        let gridLines = '';
+        const yTicks = isRank ? Math.min(rows.length, 6) : 5;
+        for (let t = 0; t <= yTicks; t++) {
+          const val = isRank
+            ? Math.round(1 + (t / Math.max(1, yTicks)) * (maxVal - 1))
+            : Math.round((t / yTicks) * maxVal);
+          const y = yPos(val);
+          gridLines += '<line x1="' + padL + '" y1="' + y.toFixed(1) + '" x2="' + (W - padR) + '" y2="' + y.toFixed(1) + '" stroke="#252a3d" stroke-dasharray="3 3" />';
+          gridLines += '<text x="' + (padL - 7) + '" y="' + (y + 4).toFixed(1) + '" fill="#64748b" font-size="10" text-anchor="end">' + (isRank ? '#' + val : val) + '</text>';
+        }
+
+        let xLabels = '';
+        races.forEach(function (_, i) {
+          const x = xPos(i);
+          if (races.length <= 16 || i === step || i % 2 === 0 || i === maxIdx) {
+            xLabels += '<text x="' + x.toFixed(1) + '" y="' + (H - 8) + '" fill="' + (i === step ? '#f1f5f9' : '#64748b') + '" font-size="10" font-weight="' + (i === step ? '800' : '500') + '" text-anchor="middle">R' + (i + 1) + '</text>';
+          }
+        });
+
+        const cursorX = xPos(step);
+        let paths = '<line x1="' + cursorX.toFixed(1) + '" y1="' + padT + '" x2="' + cursorX.toFixed(1) + '" y2="' + (H - padB) + '" stroke="#e10600" stroke-width="1.5" stroke-dasharray="4 3" />';
+
+        rows.forEach(function (r) {
+          const series = isRank ? r.ranks : r.cumPoints;
+          if (!series.length) return;
+          let d = '';
+          for (let i = 0; i <= step; i++) {
+            const x = xPos(i).toFixed(1);
+            const y = yPos(series[i]).toFixed(1);
+            d += (i === 0 ? 'M' : 'L') + x + ' ' + y + ' ';
+          }
+          paths += '<path d="' + d.trim() + '" fill="none" stroke="' + r.color + '" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" />';
+          const cx = xPos(step).toFixed(1);
+          const cy = yPos(series[step]).toFixed(1);
+          paths += '<circle cx="' + cx + '" cy="' + cy + '" r="3.5" fill="' + r.color + '" stroke="#0b0d13" stroke-width="1.2" />';
+        });
+
+        const snapRows = rows.slice().sort(function (a, b) {
+          return isRank ? (a.ranks[step] - b.ranks[step]) : ((b.cumPoints[step] || 0) - (a.cumPoints[step] || 0));
+        });
+
+        return (
+          '<div class="chart-controls">' +
+            '<div class="row">' +
+              '<button type="button" class="btn btn-sec btn-sm" data-action="hof-chart-nav" data-year="' + esc(hofEntry.year) + '" data-mode="' + mode + '" data-val="first"' + (step === 0 ? ' disabled' : '') + '>⏮</button>' +
+              '<button type="button" class="btn btn-sec btn-sm" data-action="hof-chart-nav" data-year="' + esc(hofEntry.year) + '" data-mode="' + mode + '" data-val="prev"' + (step === 0 ? ' disabled' : '') + '>◀</button>' +
+              '<span class="sm" style="font-weight:800;padding:0 6px">R' + (step + 1) + ' · ' + esc(races[step]) + '</span>' +
+              '<button type="button" class="btn btn-sec btn-sm" data-action="hof-chart-nav" data-year="' + esc(hofEntry.year) + '" data-mode="' + mode + '" data-val="next"' + (step === maxIdx ? ' disabled' : '') + '>▶</button>' +
+              '<button type="button" class="btn btn-sec btn-sm" data-action="hof-chart-nav" data-year="' + esc(hofEntry.year) + '" data-mode="' + mode + '" data-val="last"' + (step === maxIdx ? ' disabled' : '') + '>⏭</button>' +
+            '</div>' +
+            '<span class="sm muted">' + (step + 1) + ' / ' + races.length + ' závodů</span>' +
+          '</div>' +
+          '<div class="chart-svg-box">' +
+            '<svg viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="xMidYMid meet">' + gridLines + xLabels + paths + '</svg>' +
+          '</div>' +
+          '<div class="chart-snap">' +
+            snapRows.map(function (r) {
+              const val = isRank ? ('#' + r.ranks[step]) : ((r.cumPoints[step] || 0) + ' b.');
+              return '<div class="snap-item" style="--c:' + r.color + '"><span>' + esc(r.name) + '</span><strong>' + val + '</strong></div>';
+            }).join('') +
+          '</div>'
+        );
+      }
+
+      function updateHofChartInPlace(year, mode) {
+        const league = getLeague();
+        if (!league) return;
+        const entry = (league.hallOfFame || []).find(function (h) { return String(h.year) === String(year); });
+        const box = document.getElementById('hofChart_' + year + '_' + mode);
+        if (entry && box) {
+          box.innerHTML = buildHofChartInnerHtml(entry, mode);
+        }
+      }
+
+      // ======================================================================
+      // 5. VIEWS (AUTH, HEADER, HUB & TABS)
+      // ======================================================================
+      function showAuthError(msg) {
+        const box = document.getElementById('authErrorBox');
+        if (box) {
+          if (msg) {
+            box.textContent = msg;
+            box.style.display = 'block';
+          } else {
+            box.textContent = '';
+            box.style.display = 'none';
+          }
+        }
+      }
+
+      function normalizeNameKey(s) {
+        const str = String(s || '').trim().toLowerCase();
+        return typeof str.normalize === 'function' ? str.normalize('NFC') : str;
+      }
+
+      function renderAuth() {
+        const isReg = state.session.authTab === 'register';
+        const url = getDriveUrl();
+        const dotCls = !url ? '' : state.drive.status === 'ok' ? 'ok' : state.drive.status === 'saving' ? 'saving' : state.drive.status === 'err' ? 'err' : '';
+        const syncLbl = !url
+          ? 'Lokální režim'
+          : state.drive.status === 'ok'
+            ? 'Google Disk připojen'
+            : state.drive.status === 'err'
+              ? 'Chyba synchronizace'
+              : 'Připojování...';
+
+        return (
+          '<div class="auth-wrap">' +
+            '<div class="auth-card">' +
+              '<div class="row" style="justify-content:center;margin-bottom:16px">' +
+                '<span class="brand-tag">F1</span>' +
+                '<span style="font-size:18px;font-weight:900;letter-spacing:0.3px">TIPOVAČKA</span>' +
+              '</div>' +
+              '<div class="seg">' +
+                '<button type="button" class="seg-btn' + (!isReg ? ' active' : '') + '" data-action="auth-tab" data-val="login">Přihlášení</button>' +
+                '<button type="button" class="seg-btn' + (isReg ? ' active' : '') + '" data-action="auth-tab" data-val="register">Registrace</button>' +
+              '</div>' +
+              (!isReg ? (
+                '<form id="loginForm">' +
+                  '<div class="field"><label>Jméno</label><input id="loginName" autocomplete="username" /></div>' +
+                  '<div class="field"><label>Heslo</label><input id="loginPw" type="password" autocomplete="current-password" /></div>' +
+                  '<button id="loginSubmitBtn" type="submit" class="btn btn-primary" style="width:100%;margin-top:4px">Přihlásit se</button>' +
+                '</form>'
+              ) : (
+                '<form id="regForm">' +
+                  '<div class="field"><label>Jméno</label><input id="regName" autocomplete="username" /></div>' +
+                  '<div class="field"><label>Heslo</label><input id="regPw" type="password" autocomplete="new-password" /></div>' +
+                  '<div class="field"><label>Potvrzení hesla</label><input id="regPw2" type="password" autocomplete="new-password" /></div>' +
+                  '<div class="field"><label>Kód ligy (volitelné)</label><input id="regCode" /></div>' +
+                  '<button id="regSubmitBtn" type="submit" class="btn btn-primary" style="width:100%;margin-top:4px">Vytvořit účet</button>' +
+                '</form>'
+              )) +
+              '<div id="authErrorBox" class="auth-err" style="display:none"></div>' +
+              '<div class="auth-sync"><span id="authSyncDot" class="sync-dot ' + dotCls + '"></span><span id="authSyncLabel">' + esc(syncLbl) + '</span></div>' +
+            '</div>' +
+          '</div>'
+        );
+      }
+
+      function renderHeader(inLeague) {
+        const league = inLeague ? getLeague() : null;
+        const admin = inLeague && isLeagueAdmin(league);
+        const url = getDriveUrl();
+        const dotCls = !url ? '' : state.drive.status === 'ok' ? 'ok' : state.drive.status === 'saving' ? 'saving' : state.drive.status === 'err' ? 'err' : '';
+        const syncLbl = !url
+          ? 'Lokální režim'
+          : state.drive.status === 'saving'
+            ? 'Ukládám...'
+            : state.drive.status === 'ok'
+              ? (state.drive.lastSyncAt ? 'Google Disk OK (' + new Date(state.drive.lastSyncAt).toLocaleTimeString('cs-CZ') + ')' : 'Google Disk připojen')
+              : state.drive.status === 'err'
+                ? 'Chyba synchronizace'
+                : 'Připojování...';
+
+        const tabs = inLeague ? [
+          ['overview', ICONS.trophy, 'Přehled & Pořadí'],
+          ['tip', ICONS.flag, 'Tipovat'],
+          ['compare', ICONS.grid, 'Tipy hráčů'],
+          ['hof', ICONS.award, 'Síň slávy'],
+          ['rules', ICONS.book, 'Pravidla']
+        ].concat(admin ? [['admin', ICONS.settings, 'Admin']] : []) : [];
+
+        return (
+          '<header class="header">' +
+            '<div class="header-in">' +
+              '<div class="brand">' +
+                '<span class="brand-tag">' + esc(league ? (league.series === 'Formula 1' ? 'F1' : 'MS') : 'F1') + '</span>' +
+                '<span>' + esc(league ? league.name : 'Tipovačka') + '</span>' +
+              '</div>' +
+              '<div class="hdr-right">' +
+                '<button type="button" class="pill pill-btn" data-action="sync-now" title="Synchronizovat s Google Diskem">' +
+                  '<span id="driveSyncDot" class="sync-dot ' + dotCls + '"></span>' +
+                  '<span id="driveSyncLabel">' + esc(syncLbl) + '</span>' +
+                '</button>' +
+                (inLeague ? '<button type="button" class="pill pill-btn" data-action="go-hub">Moje ligy' + (state.leagues.length > 1 ? ' (' + state.leagues.length + ')' : '') + '</button>' : '') +
+                '<button type="button" class="pill pill-btn" data-action="open-account">' + ICONS.user + ' ' + esc(state.session.user) + '</button>' +
+                '<button type="button" class="pill pill-btn" data-action="logout" title="Odhlásit">' + ICONS.logout + '</button>' +
+              '</div>' +
+            '</div>' +
+            (inLeague ? (
+              '<nav class="nav"><div class="nav-in">' +
+                tabs.map(function (t) {
+                  return '<button type="button" class="nav-tab' + (state.session.tab === t[0] ? ' active' : '') + '" data-action="nav-tab" data-val="' + t[0] + '">' + t[1] + ' ' + t[2] + '</button>';
+                }).join('') +
+              '</div></nav>'
+            ) : '') +
+          '</header>'
+        );
+      }
+
+      function renderHub() {
+        const me = state.session.user;
+        const myLeagues = state.leagues.filter(function (l) {
+          return isGlobalAdmin() || (l.members || []).indexOf(me) !== -1 || (l.admins || []).indexOf(me) !== -1;
+        });
+
+        return (
+          renderHeader(false) +
+          '<main class="main">' +
+            '<div class="between" style="margin-bottom:14px">' +
+              '<h2 style="font-size:19px;font-weight:900">Motorsportové ligy</h2>' +
+              '<div class="row">' +
+                '<button type="button" class="btn btn-sec btn-sm" data-action="open-join-league">' + ICONS.plus + ' Připojit se kódem</button>' +
+                '<button type="button" class="btn btn-primary btn-sm" data-action="open-create-league">' + ICONS.plus + ' Nová motorsport liga</button>' +
+              '</div>' +
+            '</div>' +
+            (myLeagues.length ? (
+              '<div class="grid-2">' +
+                myLeagues.map(function (lg) {
+                  const canDel = isLeagueAdmin(lg) && state.leagues.length > 1;
+                  const confirming = pendingDeleteLeagueId === lg.id;
+                  return (
+                    '<div class="card">' +
+                      '<div class="between">' +
+                        '<div>' +
+                          '<div style="font-size:16px;font-weight:900">' + esc(lg.name) + '</div>' +
+                          '<div class="sm muted">' + esc(lg.series) + ' · Sezóna ' + esc(lg.seasonYear) + ' · Kód: <strong>' + esc(lg.code) + '</strong></div>' +
+                        '</div>' +
+                        '<span class="badge b-classic">' + (lg.members || []).length + ' hráčů</span>' +
+                      '</div>' +
+                      '<div class="between mt2">' +
+                        '<span class="sm muted">' + (lg.races || []).length + ' závodů · ' + (lg.drivers || []).length + ' jezdců</span>' +
+                        '<div class="row">' +
+                          (canDel ? (
+                            confirming
+                              ? '<button type="button" class="btn btn-danger btn-sm" data-action="confirm-delete-league" data-val="' + esc(lg.id) + '">Potvrdit smazání</button>' +
+                                '<button type="button" class="btn btn-sec btn-sm" data-action="cancel-delete-league">Zrušit</button>'
+                              : '<button type="button" class="btn btn-danger btn-sm" data-action="ask-delete-league" data-val="' + esc(lg.id) + '">' + ICONS.trash + ' Smazat</button>'
+                          ) : '') +
+                          '<button type="button" class="btn btn-primary btn-sm" data-action="enter-league" data-val="' + esc(lg.id) + '">Vstoupit do ligy</button>' +
+                        '</div>' +
+                      '</div>' +
+                    '</div>'
+                  );
+                }).join('') +
+              '</div>'
+            ) : (
+              '<div class="card muted" style="text-align:center;padding:28px">Zatím nejsi členem žádné ligy. Připoj se pomocí kódu ligy.</div>'
+            )) +
+          '</main>'
+        );
+      }
+
+      function renderOverviewTab(league) {
+        const st = computeStandings(league);
+        const rows = st.rows;
+        const evalRaces = st.evaluatedRaces;
+        const leaderPts = rows.length ? rows[0].total : 0;
+        const nextRace = (league.races || []).find(function (r) { return !isRaceClosed(r); }) || (league.races || [])[league.races.length - 1];
+
+        return (
+          (nextRace ? (
+            '<div class="card">' +
+              '<div class="between">' +
+                '<div>' +
+                  '<div class="row">' +
+                    '<span class="badge ' + (isRaceClosed(nextRace) ? 'b-locked' : 'b-open') + '">' + (isRaceClosed(nextRace) ? 'Uzavřeno' : 'Další závod') + '</span>' +
+                    (nextRace.isSprint ? '<span class="badge b-sprint">Sprint víkend</span>' : '<span class="badge b-classic">Klasický víkend</span>') +
+                  '</div>' +
+                  '<div style="font-size:18px;font-weight:900;margin-top:6px">R' + nextRace.round + ' · ' + esc(nextRace.name) + '</div>' +
+                  '<div class="sm muted">' + esc(nextRace.circuit || '') + (nextRace.deadline ? ' · Uzávěrka: ' + esc(nextRace.deadline.replace('T', ' ')) : '') + '</div>' +
+                '</div>' +
+                '<div class="row">' +
+                  '<span class="badge b-classic" style="padding:7px 11px;font-size:12px">' + ICONS.clock + ' <span id="overviewCountdown" data-deadline="' + esc(nextRace.deadline || '') + '">' + esc(formatCountdown(nextRace.deadline)) + '</span></span>' +
+                  '<button type="button" class="btn btn-primary btn-sm" data-action="go-tip-race" data-val="' + esc(nextRace.id) + '">' + ICONS.flag + ' Tipovat</button>' +
+                '</div>' +
+              '</div>' +
+            '</div>'
+          ) : '') +
+
+          '<div class="card">' +
+            '<div class="card-head">' +
+              '<div class="card-title">' + ICONS.trophy + ' Průběžné pořadí & Vyhlídky na titul</div>' +
+              '<span class="sm muted">Odjeto ' + evalRaces.length + ' / ' + league.races.length + ' · Max. zbývá <strong>' + st.maxRemainingPts + ' b.</strong></span>' +
+            '</div>' +
+            '<div class="tbl-wrap"><table><thead><tr>' +
+              '<th>#</th><th>Hráč</th><th>Body</th><th>Ztráta</th><th>Zlaté</th><th>Vyhlídky na titul</th>' +
+            '</tr></thead><tbody>' +
+              rows.map(function (r, idx) {
+                const gap = leaderPts - r.total;
+                const canWin = r.total + st.maxRemainingPts >= leaderPts;
+                const secondPts = rows[1] ? rows[1].total : 0;
+                const clinched = idx === 0 && evalRaces.length > 0 && (r.total > secondPts + st.maxRemainingPts);
+                let prospectBadge = '<span class="badge b-open">Ve hře</span>';
+                if (clinched) prospectBadge = '<span class="badge b-gold">Jistý mistr</span>';
+                else if (!canWin) prospectBadge = '<span class="badge b-locked">Bez šance</span>';
+                else if (idx === 0 && evalRaces.length > 0) prospectBadge = '<span class="badge b-gold">Lídr</span>';
+
+                return (
+                  '<tr>' +
+                    '<td><span class="pos-num ' + (idx === 0 ? 'pos-1' : idx === 1 ? 'pos-2' : idx === 2 ? 'pos-3' : '') + '">' + (idx + 1) + '</span></td>' +
+                    '<td style="font-weight:800">' + esc(r.name) + (r.name === state.session.user ? ' <span class="badge b-classic">TY</span>' : '') + '</td>' +
+                    '<td style="font-weight:900;font-size:15px">' + r.total + '</td>' +
+                    '<td class="muted">' + (idx === 0 ? '—' : ('-' + gap)) + '</td>' +
+                    '<td>' + (r.golds ? '<span class="badge b-gold">' + r.golds + '×</span>' : '<span class="muted">0</span>') + '</td>' +
+                    '<td>' + prospectBadge + '</td>' +
+                  '</tr>'
+                );
+              }).join('') +
+            '</tbody></table></div>' +
+          '</div>' +
+
+          '<div class="grid-2">' +
+            '<div class="card">' +
+              '<div class="card-head"><div class="card-title">' + ICONS.chart + ' Vývoj bodů</div></div>' +
+              '<div id="chartBoxPoints">' + buildChartInnerHtml(league, 'points') + '</div>' +
+            '</div>' +
+            '<div class="card">' +
+              '<div class="card-head"><div class="card-title">' + ICONS.chart + ' Vývoj pořadí</div></div>' +
+              '<div id="chartBoxRank">' + buildChartInnerHtml(league, 'rank') + '</div>' +
+            '</div>' +
+          '</div>' +
+
+          (evalRaces.length ? (
+            '<div class="card">' +
+              '<div class="card-head"><div class="card-title">' + ICONS.grid + ' Body podle závodů</div></div>' +
+              '<div class="tbl-wrap"><table><thead><tr><th>Hráč</th>' +
+                evalRaces.map(function (rc) { return '<th>R' + rc.round + ' ' + esc(rc.country || '') + '</th>'; }).join('') +
+                '<th>Celkem</th></tr></thead><tbody>' +
+                rows.map(function (r) {
+                  return '<tr><td style="font-weight:700">' + esc(r.name) + '</td>' +
+                    evalRaces.map(function (race) {
+                      const p = r.perRace[race.id] || 0;
+                      return '<td>' + p + '</td>';
+                    }).join('') +
+                    '<td style="font-weight:900">' + r.total + '</td></tr>';
+                }).join('') +
+              '</tbody></table></div>' +
+            '</div>'
+          ) : '')
+        );
+      }
+
+      function renderTipTab(league) {
+        const race = league.races.find(function (r) { return r.id === state.session.selectedTipRaceId; }) || league.races[0];
+        if (!race) return '<div class="card muted">Liga nemá zatím žádné závody.</div>';
+
+        const cfg = league.rules.config || {};
+        const topN = cfg.topN || 10;
+        const closed = isRaceClosed(race);
+        const myTip = (league.tips[race.id] && league.tips[race.id][state.session.user]) || {
+          top: Array(topN).fill(''), pole: '', fastestLap: '', pitStop: '', sprintPole: '', sprintWinner: ''
+        };
+
+        let slotsHtml = '';
+        for (let i = 0; i < topN; i++) {
+          const val = (myTip.top && myTip.top[i]) || '';
+          slotsHtml +=
+            '<div class="slot-row">' +
+              '<button type="button" class="slot-btn" data-action="open-picker" data-target="tip" data-race="' + esc(race.id) + '" data-field="top" data-idx="' + i + '" data-kind="driver"' + (closed ? ' disabled' : '') + '>' +
+                '<span class="slot-pos">P' + (i + 1) + '</span>' +
+                '<span class="slot-val">' + (val ? renderDriverBadge(league, val, true) : '<span class="muted">Vybrat jezdce</span>') + '</span>' +
+              '</button>' +
+              '<div class="slot-arrows">' +
+                '<button type="button" class="arrow-btn" data-action="move-tip" data-race="' + esc(race.id) + '" data-idx="' + i + '" data-dir="-1"' + (closed || i === 0 ? ' disabled' : '') + ' title="Posunout nahoru">' + ICONS.chevUp + '</button>' +
+                '<button type="button" class="arrow-btn" data-action="move-tip" data-race="' + esc(race.id) + '" data-idx="' + i + '" data-dir="1"' + (closed || i === topN - 1 ? ' disabled' : '') + ' title="Posunout dolů">' + ICONS.chevDown + '</button>' +
+              '</div>' +
+            '</div>';
+        }
+
+        function bonusSlot(label, field, kind) {
+          const val = myTip[field] || '';
+          return (
+            '<div class="slot-row">' +
+              '<button type="button" class="slot-btn" data-action="open-picker" data-target="tip" data-race="' + esc(race.id) + '" data-field="' + field + '" data-kind="' + kind + '"' + (closed ? ' disabled' : '') + '>' +
+                '<span class="slot-pos" style="min-width:128px">' + esc(label) + '</span>' +
+                '<span class="slot-val">' + (val ? (kind === 'team' ? renderTeamBadge(league, val) : renderDriverBadge(league, val, true)) : '<span class="muted">Vybrat</span>') + '</span>' +
+              '</button>' +
+            '</div>'
+          );
+        }
+
+        return (
+          '<div class="card">' +
+            '<div class="between">' +
+              '<div style="flex:1;min-width:220px">' +
+                '<label class="sm muted" style="display:block;font-weight:700;margin-bottom:5px">Vyber závod</label>' +
+                '<select id="tipRaceSelect" data-change="select-tip-race">' +
+                  league.races.map(function (r) {
+                    return '<option value="' + esc(r.id) + '"' + (r.id === race.id ? ' selected' : '') + '>R' + r.round + ' · ' + esc(r.country || 'GP') + ' — ' + esc(r.name) + (r.isSprint ? ' (Sprint)' : '') + '</option>';
+                  }).join('') +
+                '</select>' +
+              '</div>' +
+              '<div class="row">' +
+                '<span class="badge ' + (closed ? 'b-locked' : 'b-open') + '">' + (closed ? 'Uzavřeno' : 'Otevřeno') + '</span>' +
+                (race.isSprint ? '<span class="badge b-sprint">Sprint</span>' : '') +
+                '<span class="badge b-classic">' + ICONS.clock + ' <span id="tipCountdown" data-deadline="' + esc(race.deadline || '') + '">' + esc(formatCountdown(race.deadline)) + '</span></span>' +
+              '</div>' +
+            '</div>' +
+            (myTip.updatedAt ? '<p class="sm muted mt2">Uloženo: <strong>' + esc(new Date(myTip.updatedAt).toLocaleString('cs-CZ')) + '</strong></p>' : '') +
+          '</div>' +
+
+          '<div class="grid-2">' +
+            '<div class="card">' +
+              '<div class="card-head">' +
+                '<div class="card-title">' + ICONS.flag + ' Pořadí v cíli (TOP ' + topN + ')</div>' +
+                (!closed ? '<button type="button" class="btn btn-danger btn-sm" data-action="clear-tip" data-val="' + esc(race.id) + '">Vymazat tip</button>' : '') +
+              '</div>' +
+              slotsHtml +
+            '</div>' +
+            '<div class="card">' +
+              '<div class="card-head"><div class="card-title">' + ICONS.award + ' Bonusové tipy</div></div>' +
+              (cfg.hasPole ? bonusSlot('Pole position', 'pole', 'driver') : '') +
+              (cfg.hasFastestLap ? bonusSlot('Nejrychlejší kolo', 'fastestLap', 'driver') : '') +
+              (cfg.hasPitStop ? bonusSlot('Nejrychlejší pit stop', 'pitStop', 'team') : '') +
+              (cfg.hasSprint && race.isSprint ? bonusSlot('Sprint Pole', 'sprintPole', 'driver') + bonusSlot('Vítěz sprintu', 'sprintWinner', 'driver') : '') +
+            '</div>' +
+          '</div>'
+        );
+      }
+
+      function renderCompareTab(league) {
+        const race = league.races.find(function (r) { return r.id === state.session.selectedCompareRaceId; }) || league.races[0];
+        if (!race) return '<div class="card muted">Žádné závody.</div>';
+
+        const closed = isRaceClosed(race);
+        const cfg = league.rules.config || {};
+        const topN = cfg.topN || 10;
+        const rTips = league.tips[race.id] || {};
+        const res = race.results || emptyRaceRes(topN);
+        const evaluated = hasRaceResults(race);
+        const members = league.members || [];
+
+        function formatCompareVal(val, isTeam) {
+          if (!val) return '<span class="muted">—</span>';
+          return isTeam ? renderTeamBadge(league, val) : renderDriverBadge(league, val, false);
+        }
+
+        const cats = [];
+        for (let i = 0; i < topN; i++) cats.push({ label: 'P' + (i + 1), type: 'top', idx: i });
+        if (cfg.hasPole) cats.push({ label: 'Pole', type: 'bonus', key: 'pole' });
+        if (cfg.hasFastestLap) cats.push({ label: 'Nej. kolo', type: 'bonus', key: 'fastestLap' });
+        if (cfg.hasPitStop) cats.push({ label: 'Pit stop', type: 'bonus', key: 'pitStop' });
+        if (cfg.hasSprint && race.isSprint) {
+          cats.push({ label: 'Sprint Pole', type: 'bonus', key: 'sprintPole' });
+          cats.push({ label: 'Vítěz sprintu', type: 'bonus', key: 'sprintWinner' });
+        }
+
+        return (
+          '<div class="card">' +
+            '<div class="between">' +
+              '<div style="flex:1;min-width:220px">' +
+                '<label class="sm muted" style="display:block;font-weight:700;margin-bottom:5px">Vyber závod k porovnání</label>' +
+                '<select id="compareRaceSelect" data-change="select-compare-race">' +
+                  league.races.map(function (r) {
+                    return '<option value="' + esc(r.id) + '"' + (r.id === race.id ? ' selected' : '') + '>R' + r.round + ' · ' + esc(r.country || 'GP') + ' — ' + esc(r.name) + '</option>';
+                  }).join('') +
+                '</select>' +
+              '</div>' +
+              '<span class="badge ' + (closed ? 'b-locked' : 'b-open') + '">' + (closed ? 'Uzavřeno' : 'Otevřeno · Veřejné tipy') + '</span>' +
+            '</div>' +
+          '</div>' +
+
+          '<div class="card"><div class="tbl-wrap"><table><thead><tr><th>Kategorie</th><th>Výsledek</th>' +
+            members.map(function (m) {
+              return '<th>' + esc(m) + '</th>';
+            }).join('') +
+          '</tr></thead><tbody>' +
+            cats.map(function (c) {
+              const isTeam = c.key === 'pitStop';
+              const official = c.type === 'top' ? (res.top && res.top[c.idx]) : res[c.key];
+              return '<tr><td style="font-weight:800">' + esc(c.label) + '</td><td style="font-weight:700;color:#fcd34d">' + formatCompareVal(official, isTeam) + '</td>' +
+                members.map(function (m) {
+                  const t = rTips[m];
+                  const val = t ? (c.type === 'top' ? (t.top && t.top[c.idx]) : t[c.key]) : '';
+                  const hit = Boolean(official && val && official === val);
+                  return '<td class="' + (hit ? 'hit-cell' : '') + '">' + formatCompareVal(val, isTeam) + '</td>';
+                }).join('') +
+              '</tr>';
+            }).join('') +
+            '<tr style="background:rgba(225,6,0,0.08)"><td style="font-weight:900">BODY</td><td class="muted">' + (evaluated ? 'Vyhodnoceno' : 'Čeká') + '</td>' +
+              members.map(function (m) {
+                return '<td style="font-weight:900">' + (evaluated ? scoreTip(league, race, rTips[m]) : '—') + '</td>';
+              }).join('') +
+            '</tr>' +
+          '</tbody></table></div></div>'
+        );
+      }
+
+      function renderHallOfFameTab(league) {
+        const admin = isLeagueAdmin(league);
+        const hof = (league.hallOfFame || []).slice().sort(function (a, b) { return Number(b.year) - Number(a.year); });
+        const medals = {};
+        hof.forEach(function (h) {
+          function add(name, field) {
+            if (!name) return;
+            if (!medals[name]) medals[name] = { name: name, g: 0, s: 0, b: 0 };
+            medals[name][field] += 1;
+          }
+          add(h.first, 'g');
+          add(h.second, 's');
+          add(h.third, 'b');
+        });
+        const medalRows = Object.keys(medals).map(function (k) { return medals[k]; }).sort(function (a, b) {
+          if (b.g !== a.g) return b.g - a.g;
+          if (b.s !== a.s) return b.s - a.s;
+          if (b.b !== a.b) return b.b - a.b;
+          return a.name.localeCompare(b.name, 'cs');
+        });
+
+        function ptsTag(v) {
+          return v != null && v !== '' ? ' <span class="sm muted" style="font-weight:700">(' + esc(v) + ' b.)</span>' : '';
+        }
+
+        return (
+          '<div class="card">' +
+            '<div class="card-head">' +
+              '<div class="card-title">' + ICONS.award + ' Historická medailová bilance</div>' +
+              (admin ? '<button type="button" class="btn btn-primary btn-sm" data-action="open-hof-modal" data-val="">' + ICONS.plus + ' Přidat ročník</button>' : '') +
+            '</div>' +
+            (medalRows.length ? (
+              '<div class="tbl-wrap"><table><thead><tr><th>#</th><th>Hráč</th><th>1. místo</th><th>2. místo</th><th>3. místo</th><th>Celkem pódií</th></tr></thead><tbody>' +
+                medalRows.map(function (m, idx) {
+                  return '<tr><td><span class="pos-num ' + (idx === 0 ? 'pos-1' : idx === 1 ? 'pos-2' : idx === 2 ? 'pos-3' : '') + '">' + (idx + 1) + '</span></td>' +
+                    '<td style="font-weight:800">' + esc(m.name) + '</td>' +
+                    '<td style="color:#fcd34d;font-weight:900">' + m.g + '</td>' +
+                    '<td style="color:#e2e8f0;font-weight:800">' + m.s + '</td>' +
+                    '<td style="color:#fdba74;font-weight:800">' + m.b + '</td>' +
+                    '<td style="font-weight:800">' + (m.g + m.s + m.b) + '</td></tr>';
+                }).join('') +
+              '</tbody></table></div>'
+            ) : '<div class="muted sm">Zatím nejsou uloženy žádné historické ročníky.</div>') +
+          '</div>' +
+
+          hof.map(function (h) {
+            const isOpen = Boolean(expandedHofYears[h.year]);
+            const hasFull = Array.isArray(h.standings) && h.standings.length > 0;
+            const tableRows = hasFull
+              ? h.standings
+              : [
+                  h.first ? { name: h.first, total: h.firstPts != null ? h.firstPts : '—' } : null,
+                  h.second ? { name: h.second, total: h.secondPts != null ? h.secondPts : '—' } : null,
+                  h.third ? { name: h.third, total: h.thirdPts != null ? h.thirdPts : '—' } : null
+                ].filter(Boolean);
+            const topPts = hasFull && tableRows[0] ? tableRows[0].total : null;
+
+            return (
+              '<div class="card">' +
+                '<div class="card-head">' +
+                  '<div class="card-title">' + ICONS.trophy + ' Sezóna ' + esc(h.year) + (h.note ? ' <span class="sm muted" style="font-weight:500">· ' + esc(h.note) + '</span>' : '') + '</div>' +
+                  '<div class="row">' +
+                    '<button type="button" class="btn btn-sec btn-sm" data-action="toggle-hof-detail" data-val="' + esc(h.year) + '">' +
+                      (isOpen ? ICONS.chevUp + ' Skrýt detail' : ICONS.chart + ' Celý výsledek a vývoj sezóny') +
+                    '</button>' +
+                    (admin ? '<button type="button" class="btn btn-sec btn-sm" data-action="open-hof-modal" data-val="' + esc(h.year) + '">Upravit</button>' : '') +
+                  '</div>' +
+                '</div>' +
+                '<div class="podium-grid" style="margin-bottom:0">' +
+                  '<div class="podium-card podium-1"><div class="sm muted">1. MÍSTO</div><div style="font-size:17px;font-weight:900;color:#fcd34d;margin-top:4px">' + esc(h.first || '—') + ptsTag(h.firstPts) + '</div></div>' +
+                  '<div class="podium-card podium-2"><div class="sm muted">2. MÍSTO</div><div style="font-size:17px;font-weight:900;color:#e2e8f0;margin-top:4px">' + esc(h.second || '—') + ptsTag(h.secondPts) + '</div></div>' +
+                  '<div class="podium-card podium-3"><div class="sm muted">3. MÍSTO</div><div style="font-size:17px;font-weight:900;color:#fdba74;margin-top:4px">' + esc(h.third || '—') + ptsTag(h.thirdPts) + '</div></div>' +
+                '</div>' +
+                (isOpen ? (
+                  '<div class="hof-detail">' +
+                    '<div class="tbl-wrap" style="margin-bottom:14px"><table><thead><tr>' +
+                      '<th>#</th><th>Hráč</th><th>Body</th>' + (topPts != null ? '<th>Ztráta</th>' : '') + (hasFull ? '<th>Zlaté</th>' : '') +
+                    '</tr></thead><tbody>' +
+                      tableRows.map(function (r, idx) {
+                        const gap = (topPts != null && typeof r.total === 'number') ? (topPts - r.total) : null;
+                        return (
+                          '<tr>' +
+                            '<td><span class="pos-num ' + (idx === 0 ? 'pos-1' : idx === 1 ? 'pos-2' : idx === 2 ? 'pos-3' : '') + '">' + (idx + 1) + '</span></td>' +
+                            '<td style="font-weight:800">' + esc(r.name) + '</td>' +
+                            '<td style="font-weight:900">' + esc(r.total) + '</td>' +
+                            (topPts != null ? '<td class="muted">' + (idx === 0 ? '—' : ('-' + gap)) + '</td>' : '') +
+                            (hasFull ? '<td>' + (r.golds ? '<span class="badge b-gold">' + r.golds + '×</span>' : '<span class="muted">0</span>') + '</td>' : '') +
+                          '</tr>'
+                        );
+                      }).join('') +
+                    '</tbody></table></div>' +
+                    (Array.isArray(h.races) && h.races.length && hasFull
+                      ? '<div class="grid-2">' +
+                          '<div>' +
+                            '<div class="sm" style="font-weight:800;margin-bottom:8px">' + ICONS.chart + ' Vývoj bodů (' + esc(h.year) + ')</div>' +
+                            '<div id="hofChart_' + esc(h.year) + '_points">' + buildHofChartInnerHtml(h, 'points') + '</div>' +
+                          '</div>' +
+                          '<div>' +
+                            '<div class="sm" style="font-weight:800;margin-bottom:8px">' + ICONS.chart + ' Vývoj pořadí (' + esc(h.year) + ')</div>' +
+                            '<div id="hofChart_' + esc(h.year) + '_rank">' + buildHofChartInnerHtml(h, 'rank') + '</div>' +
+                          '</div>' +
+                        '</div>'
+                      : '<div class="muted sm">Podrobný vývoj po závodech zatím není pro tento ročník k dispozici.</div>') +
+                  '</div>'
+                ) : '') +
+              '</div>'
+            );
+          }).join('')
+        );
+      }
+
+      function renderRulesTab(league) {
+        const sc = (league.rules && league.rules.scoring) || {};
+        const cfg = (league.rules && league.rules.config) || {};
+        const sections = (league.rules && league.rules.sections) || [];
+        return (
+          '<div class="card">' +
+            '<div class="card-head"><div class="card-title">' + ICONS.book + ' Přehled bodování</div></div>' +
+            '<div class="grid-3">' +
+              '<div class="podium-card"><div class="sm muted">1. místo přesně</div><div style="font-size:20px;font-weight:900;color:#fcd34d;margin-top:3px">' + (sc.exactTop1 || 2) + ' b.</div></div>' +
+              '<div class="podium-card"><div class="sm muted">2.–' + (cfg.topN || 10) + '. místo přesně</div><div style="font-size:20px;font-weight:900;margin-top:3px">' + (sc.exactOther || 1) + ' b.</div></div>' +
+              '<div class="podium-card"><div class="sm muted">Bonusové kategorie</div><div style="font-size:20px;font-weight:900;margin-top:3px">' + (sc.pole || 1) + ' b.</div></div>' +
+            '</div>' +
+          '</div>' +
+          sections.map(function (sec) {
+            return (
+              '<div class="card">' +
+                '<div style="font-size:15px;font-weight:800;margin-bottom:6px">' + esc(sec.title) + '</div>' +
+                '<p class="muted">' + esc(sec.text) + '</p>' +
+              '</div>'
+            );
+          }).join('')
+        );
+      }
+
+      function renderAdminTab(league) {
+        const sub = state.session.adminSubTab || 'races';
+        const subTabs = [
+          ['races', 'Výsledky & Závody'],
+          ['players', 'Hráči & Admini'],
+          ['roster', 'Soupiska & Týmy'],
+          ['rules', 'Pravidla & Bodování'],
+          ['drive', 'Google Disk & Záloha'],
+          ['logs', 'Log aktivit']
+        ];
+
+        let body = '';
+
+        if (sub === 'races') {
+          const race = league.races.find(function (r) { return r.id === state.session.selectedAdminRaceId; }) || league.races[0];
+          const cfg = league.rules.config || {};
+          const topN = cfg.topN || 10;
+
+          if (race) {
+            const res = race.results || emptyRaceRes(topN);
+            function resBonusSlot(label, field, kind) {
+              const val = res[field] || '';
+              return (
+                '<div class="slot-row">' +
+                  '<button type="button" class="slot-btn" data-action="open-picker" data-target="result" data-race="' + esc(race.id) + '" data-field="' + field + '" data-kind="' + kind + '">' +
+                    '<span class="slot-pos" style="min-width:128px">' + esc(label) + '</span>' +
+                    '<span class="slot-val">' + (val ? (kind === 'team' ? renderTeamBadge(league, val) : renderDriverBadge(league, val, true)) : '<span class="muted">Vybrat</span>') + '</span>' +
+                  '</button>' +
+                '</div>'
+              );
+            }
+
+            let resTopHtml = '';
+            for (let i = 0; i < topN; i++) {
+              const val = (res.top && res.top[i]) || '';
+              resTopHtml +=
+                '<div class="slot-row">' +
+                  '<button type="button" class="slot-btn" data-action="open-picker" data-target="result" data-race="' + esc(race.id) + '" data-field="top" data-idx="' + i + '" data-kind="driver">' +
+                    '<span class="slot-pos">P' + (i + 1) + '</span>' +
+                    '<span class="slot-val">' + (val ? renderDriverBadge(league, val, true) : '<span class="muted">Vybrat jezdce</span>') + '</span>' +
+                  '</button>' +
+                  '<div class="slot-arrows">' +
+                    '<button type="button" class="arrow-btn" data-action="move-result" data-race="' + esc(race.id) + '" data-idx="' + i + '" data-dir="-1"' + (i === 0 ? ' disabled' : '') + '>' + ICONS.chevUp + '</button>' +
+                    '<button type="button" class="arrow-btn" data-action="move-result" data-race="' + esc(race.id) + '" data-idx="' + i + '" data-dir="1"' + (i === topN - 1 ? ' disabled' : '') + '>' + ICONS.chevDown + '</button>' +
+                  '</div>' +
+                '</div>';
+            }
+
+            const delConfirm = pendingDeleteRaceId === race.id;
+            body =
+              '<div class="card">' +
+                '<div class="grid-3">' +
+                  '<div class="field" style="margin:0"><label>Vyber závod</label>' +
+                    '<select data-change="select-admin-race">' +
+                      league.races.map(function (r) {
+                        return '<option value="' + esc(r.id) + '"' + (r.id === race.id ? ' selected' : '') + '>R' + r.round + ' · ' + esc(r.name) + (r.isSprint ? ' (Sprint)' : '') + '</option>';
+                      }).join('') +
+                    '</select>' +
+                  '</div>' +
+                  '<div class="field" style="margin:0"><label>Uzávěrka závodu</label>' +
+                    '<input type="datetime-local" value="' + esc(race.deadline || '') + '" data-change="admin-race-deadline" data-race="' + esc(race.id) + '" />' +
+                  '</div>' +
+                  '<div class="row" style="align-items:flex-end">' +
+                    '<button type="button" class="btn ' + (race.isLocked ? 'btn-sec' : 'btn-primary') + ' btn-sm" data-action="admin-toggle-lock" data-val="' + esc(race.id) + '">' + (race.isLocked ? 'Odemknout tipy' : 'Zamknout tipy') + '</button>' +
+                    '<button type="button" class="btn btn-sec btn-sm" data-action="admin-toggle-sprint" data-val="' + esc(race.id) + '">' + (race.isSprint ? 'Zrušit Sprint' : 'Nastavit Sprint') + '</button>' +
+                    (delConfirm
+                      ? '<button type="button" class="btn btn-danger btn-sm" data-action="confirm-delete-race" data-val="' + esc(race.id) + '">Potvrdit smazání</button><button type="button" class="btn btn-sec btn-sm" data-action="cancel-delete-race">Zrušit</button>'
+                      : '<button type="button" class="btn btn-danger btn-sm" data-action="ask-delete-race" data-val="' + esc(race.id) + '">' + ICONS.trash + '</button>') +
+                  '</div>' +
+                '</div>' +
+              '</div>' +
+
+              '<div class="grid-2">' +
+                '<div class="card">' +
+                  '<div class="card-head">' +
+                    '<div class="card-title">' + ICONS.flag + ' Oficiální výsledky (TOP ' + topN + ')</div>' +
+                    '<button type="button" class="btn btn-danger btn-sm" data-action="clear-result" data-val="' + esc(race.id) + '">Vymazat výsledky</button>' +
+                  '</div>' +
+                  resTopHtml +
+                '</div>' +
+                '<div>' +
+                  '<div class="card">' +
+                    '<div class="card-head"><div class="card-title">' + ICONS.award + ' Oficiální bonusy</div></div>' +
+                    (cfg.hasPole ? resBonusSlot('Pole position', 'pole', 'driver') : '') +
+                    (cfg.hasFastestLap ? resBonusSlot('Nejrychlejší kolo', 'fastestLap', 'driver') : '') +
+                    (cfg.hasPitStop ? resBonusSlot('Nejrychlejší pit stop', 'pitStop', 'team') : '') +
+                    (cfg.hasSprint && race.isSprint ? resBonusSlot('Sprint Pole', 'sprintPole', 'driver') + resBonusSlot('Vítěz sprintu', 'sprintWinner', 'driver') : '') +
+                  '</div>' +
+                  '<div class="card">' +
+                    '<div class="card-head"><div class="card-title">' + ICONS.plus + ' Přidat závod do kalendáře</div></div>' +
+                    '<div class="grid-2">' +
+                      '<div class="field"><label>Název závodu</label><input id="newRaceName" /></div>' +
+                      '<div class="field"><label>Okruh</label><input id="newRaceCircuit" /></div>' +
+                    '</div>' +
+                    '<div class="grid-2">' +
+                      '<div class="field"><label>Kód země (3 znaky)</label><input id="newRaceCountry" maxlength="4" /></div>' +
+                      '<div class="field"><label>Uzávěrka</label><input id="newRaceDeadline" type="datetime-local" /></div>' +
+                    '</div>' +
+                    '<label class="row sm mb2" style="cursor:pointer"><input id="newRaceSprint" type="checkbox" style="width:auto" /> Sprintový víkend</label>' +
+                    '<button type="button" class="btn btn-primary btn-sm" data-action="admin-add-race">Přidat závod</button>' +
+                  '</div>' +
+                '</div>' +
+              '</div>';
+          }
+        } else if (sub === 'players') {
+          body =
+            '<div class="card">' +
+              '<div class="card-head"><div class="card-title">' + ICONS.plus + ' Přidat hráče / založit účet</div></div>' +
+              '<div class="grid-3">' +
+                '<div class="field" style="margin:0"><label>Jméno hráče</label><input id="admNewPlayerName" /></div>' +
+                '<div class="field" style="margin:0"><label>Heslo</label><input id="admNewPlayerPw" type="text" /></div>' +
+                '<div style="display:flex;align-items:flex-end"><button type="button" class="btn btn-primary" style="width:100%" data-action="admin-add-player">Přidat do ligy</button></div>' +
+              '</div>' +
+            '</div>' +
+            '<div class="card">' +
+              '<div class="card-head"><div class="card-title">Hráči v lize (' + league.members.length + ')</div></div>' +
+              '<div class="tbl-wrap"><table><thead><tr><th>Hráč</th><th>Role</th><th>Akce</th></tr></thead><tbody>' +
+                league.members.map(function (m) {
+                  const isAdm = (league.admins || []).indexOf(m) !== -1;
+                  return (
+                    '<tr>' +
+                      '<td style="font-weight:800">' + esc(m) + '</td>' +
+                      '<td>' + (isAdm ? '<span class="badge b-gold">Admin</span>' : '<span class="badge b-classic">Hráč</span>') + '</td>' +
+                      '<td><div class="row">' +
+                        '<button type="button" class="btn btn-sec btn-sm" data-action="admin-toggle-role" data-val="' + esc(m) + '">' + (isAdm ? 'Odebrat admina' : 'Dát admina') + '</button>' +
+                        '<button type="button" class="btn btn-sec btn-sm" data-action="admin-reset-pw" data-val="' + esc(m) + '">Reset hesla</button>' +
+                        (m !== state.session.user ? '<button type="button" class="btn btn-danger btn-sm" data-action="admin-remove-player" data-val="' + esc(m) + '">Odebrat</button>' : '') +
+                      '</div></td>' +
+                    '</tr>'
+                  );
+                }).join('') +
+              '</tbody></table></div>' +
+            '</div>';
+        } else if (sub === 'roster') {
+          body =
+            '<div class="grid-2">' +
+              '<div class="card">' +
+                '<div class="card-head"><div class="card-title">Jezdci (' + league.drivers.length + ')</div></div>' +
+                '<div class="grid-2 mb1">' +
+                  '<div class="field" style="margin:0"><label>Jméno jezdce</label><input id="admDrvName" /></div>' +
+                  '<div class="field" style="margin:0"><label>Zkratka (3 znaky)</label><input id="admDrvCode" maxlength="4" /></div>' +
+                '</div>' +
+                '<div class="grid-2 mb2">' +
+                  '<div class="field" style="margin:0"><label>Číslo</label><input id="admDrvNum" /></div>' +
+                  '<div class="field" style="margin:0"><label>Tým</label><select id="admDrvTeam">' +
+                    league.teams.map(function (t) { return '<option value="' + esc(t.name) + '">' + esc(t.name) + '</option>'; }).join('') +
+                  '</select></div>' +
+                '</div>' +
+                '<button type="button" class="btn btn-primary btn-sm mb2" data-action="admin-add-driver">Přidat jezdce</button>' +
+                '<div class="tbl-wrap"><table><thead><tr><th>Jezdec</th><th>Tým</th><th></th></tr></thead><tbody>' +
+                  league.drivers.map(function (d) {
+                    return '<tr><td>' + renderDriverBadge(league, d.name, true) + '</td><td class="muted">' + esc(d.team) + '</td>' +
+                      '<td><button type="button" class="btn btn-ghost btn-sm" data-action="admin-del-driver" data-val="' + esc(d.name) + '">' + ICONS.x + '</button></td></tr>';
+                  }).join('') +
+                '</tbody></table></div>' +
+              '</div>' +
+              '<div class="card">' +
+                '<div class="card-head"><div class="card-title">Týmy (' + league.teams.length + ')</div></div>' +
+                '<div class="row mb2">' +
+                  '<div style="flex:1"><label class="sm muted" style="display:block;font-weight:700;margin-bottom:4px">Název týmu</label><input id="admTeamName" /></div>' +
+                  '<div style="width:72px"><label class="sm muted" style="display:block;font-weight:700;margin-bottom:4px">Barva</label><input id="admTeamColor" type="color" value="#e10600" style="padding:3px;height:38px" /></div>' +
+                '</div>' +
+                '<button type="button" class="btn btn-primary btn-sm mb2" data-action="admin-add-team">Přidat tým</button>' +
+                '<div class="tbl-wrap"><table><thead><tr><th>Tým</th><th></th></tr></thead><tbody>' +
+                  league.teams.map(function (t) {
+                    return '<tr><td>' + renderTeamBadge(league, t.name) + '</td>' +
+                      '<td><button type="button" class="btn btn-ghost btn-sm" data-action="admin-del-team" data-val="' + esc(t.name) + '">' + ICONS.x + '</button></td></tr>';
+                  }).join('') +
+                '</tbody></table></div>' +
+              '</div>' +
+            '</div>';
+        } else if (sub === 'rules') {
+          const sc = league.rules.scoring || {};
+          const cfg = league.rules.config || {};
+          body =
+            '<div class="card">' +
+              '<div class="card-head"><div class="card-title">Nastavení bodování</div></div>' +
+              '<div class="grid-3">' +
+                '<div class="field"><label>Počet tipovaných pozic (TOP N)</label><input id="ruleTopN" type="number" min="3" max="20" value="' + esc(cfg.topN || 10) + '" /></div>' +
+                '<div class="field"><label>Body za 1. místo</label><input id="ruleTop1" type="number" min="1" max="20" value="' + esc(sc.exactTop1 || 2) + '" /></div>' +
+                '<div class="field"><label>Body za ostatní pozice</label><input id="ruleOther" type="number" min="1" max="20" value="' + esc(sc.exactOther || 1) + '" /></div>' +
+              '</div>' +
+              '<div class="row mb2">' +
+                '<label class="row sm" style="cursor:pointer"><input id="rulePole" type="checkbox" style="width:auto"' + (cfg.hasPole ? ' checked' : '') + ' /> Pole position</label>' +
+                '<label class="row sm" style="cursor:pointer"><input id="ruleFl" type="checkbox" style="width:auto"' + (cfg.hasFastestLap ? ' checked' : '') + ' /> Nejrychlejší kolo</label>' +
+                '<label class="row sm" style="cursor:pointer"><input id="rulePit" type="checkbox" style="width:auto"' + (cfg.hasPitStop ? ' checked' : '') + ' /> Pit stop</label>' +
+                '<label class="row sm" style="cursor:pointer"><input id="ruleSpr" type="checkbox" style="width:auto"' + (cfg.hasSprint ? ' checked' : '') + ' /> Sprinty</label>' +
+              '</div>' +
+              '<button type="button" class="btn btn-primary btn-sm" data-action="admin-save-rules">Uložit nastavení</button>' +
+            '</div>';
+        } else if (sub === 'drive') {
+          body =
+            '<div class="card">' +
+              '<div class="card-head"><div class="card-title">Google Disk připojení</div></div>' +
+              '<div class="field"><label>Web App URL (končí na /exec)</label><input id="admDriveUrl" value="' + esc(getDriveUrl()) + '" /></div>' +
+              '<div class="row">' +
+                '<button type="button" class="btn btn-primary btn-sm" data-action="save-drive-url">Uložit URL & Připojit</button>' +
+                '<button type="button" class="btn btn-sec btn-sm" data-action="force-push-drive">Vynutit uložení na Disk</button>' +
+                '<button type="button" class="btn btn-sec btn-sm" data-action="force-pull-drive">Načíst čerstvá data z Disku</button>' +
+                '<button type="button" class="btn btn-sec btn-sm" data-action="export-json">' + ICONS.download + ' Stáhnout JSON zálohu</button>' +
+              '</div>' +
+            '</div>' +
+            '<div class="card">' +
+              '<div class="card-head">' +
+                '<div class="card-title">Code.gs pro Google Apps Script</div>' +
+                '<button type="button" class="btn btn-primary btn-sm" data-action="copy-gas">' + ICONS.copy + ' Zkopírovat Code.gs</button>' +
+              '</div>' +
+              '<div class="code-box">' + esc(getAppsScriptCode()) + '</div>' +
+            '</div>';
+        } else if (sub === 'logs') {
+          const logs = (state.activityLog || []).filter(function (item) {
+            if (logFilterUser && item.user !== logFilterUser) return false;
+            if (logFilterAction && item.action !== logFilterAction) return false;
+            return true;
+          });
+          const userOpts = Array.from(new Set((state.activityLog || []).map(function (x) { return x.user; }).filter(Boolean)));
+          const actOpts = Array.from(new Set((state.activityLog || []).map(function (x) { return x.action; }).filter(Boolean)));
+          body =
+            '<div class="card">' +
+              '<div class="grid-2 mb2">' +
+                '<div class="field" style="margin:0"><label>Filtrovat uživatele</label><select data-change="filter-log-user"><option value="">Všichni</option>' +
+                  userOpts.map(function (u) { return '<option value="' + esc(u) + '"' + (u === logFilterUser ? ' selected' : '') + '>' + esc(u) + '</option>'; }).join('') +
+                '</select></div>' +
+                '<div class="field" style="margin:0"><label>Filtrovat akci</label><select data-change="filter-log-action"><option value="">Všechny</option>' +
+                  actOpts.map(function (a) { return '<option value="' + esc(a) + '"' + (a === logFilterAction ? ' selected' : '') + '>' + esc(a) + '</option>'; }).join('') +
+                '</select></div>' +
+              '</div>' +
+              '<div class="tbl-wrap"><table><thead><tr><th>Čas</th><th>Uživatel</th><th>Akce</th><th>Liga</th><th>Detail</th></tr></thead><tbody>' +
+                (logs.length ? logs.slice(0, 120).map(function (l) {
+                  return '<tr><td class="muted">' + esc(l.time ? new Date(l.time).toLocaleString('cs-CZ') : '') + '</td>' +
+                    '<td style="font-weight:700">' + esc(l.user) + '</td>' +
+                    '<td><span class="badge b-classic">' + esc(l.action) + '</span></td>' +
+                    '<td class="muted">' + esc(l.league || '-') + '</td>' +
+                    '<td>' + esc(l.detail || '') + '</td></tr>';
+                }).join('') : '<tr><td colspan="5" class="muted" style="text-align:center">Žádné záznamy.</td></tr>') +
+              '</tbody></table></div>' +
+            '</div>';
+        }
+
+        return (
+          '<div class="subtabs">' +
+            subTabs.map(function (t) {
+              return '<button type="button" class="subtab' + (sub === t[0] ? ' active' : '') + '" data-action="admin-sub" data-val="' + t[0] + '">' + t[1] + '</button>';
+            }).join('') +
+          '</div>' +
+          body
+        );
+      }
+
+      // ======================================================================
+      // 6. MODALS
+      // ======================================================================
+      function buildPickerListHtml(league) {
+        const isTeam = activeModal.kind === 'team';
+        const q = pickerSearch.trim().toLowerCase();
+
+        let usedSet = {};
+        if (!isTeam && activeModal.field === 'top') {
+          const race = league.races.find(function (r) { return r.id === activeModal.raceId; });
+          const arr = activeModal.target === 'result'
+            ? (race && race.results && race.results.top) || []
+            : (league.tips[activeModal.raceId] && league.tips[activeModal.raceId][state.session.user] && league.tips[activeModal.raceId][state.session.user].top) || [];
+          arr.forEach(function (v, idx) {
+            if (v && idx !== activeModal.idx) usedSet[v] = true;
+          });
+        }
+
+        if (isTeam) {
+          const list = league.teams.filter(function (t) { return !q || t.name.toLowerCase().indexOf(q) !== -1; });
+          return (
+            '<div class="pick-grid">' +
+              list.map(function (t) {
+                return '<button type="button" class="pick-btn' + (activeModal.current === t.name ? ' selected' : '') + '" data-action="pick-val" data-val="' + esc(t.name) + '">' + renderTeamBadge(league, t.name) + '</button>';
+              }).join('') +
+            '</div>'
+          );
+        }
+
+        const groups = [];
+        const teamOrder = league.teams.map(function (t) { return t.name; });
+        const byTeam = {};
+        league.drivers.forEach(function (d) {
+          if (q && d.name.toLowerCase().indexOf(q) === -1 && String(d.code || '').toLowerCase().indexOf(q) === -1 && String(d.team || '').toLowerCase().indexOf(q) === -1) return;
+          const tn = d.team || 'Ostatní';
+          if (!byTeam[tn]) byTeam[tn] = [];
+          byTeam[tn].push(d);
+        });
+        teamOrder.forEach(function (tn) {
+          if (byTeam[tn] && byTeam[tn].length) {
+            groups.push({ team: tn, drivers: byTeam[tn] });
+            delete byTeam[tn];
+          }
+        });
+        Object.keys(byTeam).forEach(function (tn) {
+          groups.push({ team: tn, drivers: byTeam[tn] });
+        });
+
+        return groups.map(function (g) {
+          return (
+            '<div class="team-group">' +
+              '<div class="team-group-title"><span class="team-dot" style="--c:' + esc(getTeamColor(league, g.team)) + '"></span>' + esc(g.team) + '</div>' +
+              '<div class="pick-grid">' +
+                g.drivers.map(function (d) {
+                  const cls = 'pick-btn' + (activeModal.current === d.name ? ' selected' : '') + (usedSet[d.name] ? ' used' : '');
+                  return '<button type="button" class="' + cls + '" data-action="pick-val" data-val="' + esc(d.name) + '">' + renderDriverBadge(league, d.name, true) + '</button>';
+                }).join('') +
+              '</div>' +
+            '</div>'
+          );
+        }).join('');
+      }
+
+      function renderModal() {
+        const root = document.getElementById('modalRoot');
+        if (!root) return;
+        if (!activeModal) { root.innerHTML = ''; return; }
+
+        const league = getLeague();
+        let title = '';
+        let body = '';
+
+        if (activeModal.type === 'picker' && league) {
+          const isTeam = activeModal.kind === 'team';
+          title = isTeam ? 'Vybrat tým' : 'Vybrat jezdce';
+          body =
+            '<div class="field"><input id="pickerSearchInput" value="' + esc(pickerSearch) + '" /></div>' +
+            '<div id="pickerListHost">' + buildPickerListHtml(league) + '</div>' +
+            '<div class="mt2"><button type="button" class="btn btn-danger btn-sm" data-action="pick-val" data-val="">Odebrat výběr</button></div>';
+        } else if (activeModal.type === 'account') {
+          title = 'Můj účet — ' + state.session.user;
+          body =
+            '<div class="field"><label>Současné heslo</label><input id="accOldPw" type="password" /></div>' +
+            '<div class="field"><label>Nové heslo</label><input id="accNewPw" type="password" /></div>' +
+            '<div class="field"><label>Potvrzení nového hesla</label><input id="accNewPw2" type="password" /></div>' +
+            '<button type="button" class="btn btn-primary" style="width:100%" data-action="save-account-pw">Změnit heslo</button>';
+        } else if (activeModal.type === 'join-league') {
+          title = 'Připojit se k lize';
+          body =
+            '<div class="field"><label>Kód ligy</label><input id="joinLeagueCode" /></div>' +
+            '<button type="button" class="btn btn-primary" style="width:100%" data-action="submit-join-league">Připojit se</button>';
+        } else if (activeModal.type === 'create-league') {
+          title = 'Nová motorsport liga';
+          body =
+            '<div class="field"><label>Název ligy</label><input id="newLgName" /></div>' +
+            '<div class="grid-2">' +
+              '<div class="field"><label>Série</label><select id="newLgSeries">' +
+                '<option value="Formula 1">Formula 1</option>' +
+                '<option value="Stock Car Pro Series">Stock Car Pro Series</option>' +
+                '<option value="MotoGP">MotoGP</option>' +
+                '<option value="WEC">WEC</option>' +
+                '<option value="IndyCar">IndyCar</option>' +
+                '<option value="WRC">WRC</option>' +
+              '</select></div>' +
+              '<div class="field"><label>Sezóna</label><input id="newLgYear" type="number" value="2027" /></div>' +
+            '</div>' +
+            '<div class="field"><label>Kód ligy</label><input id="newLgCode" /></div>' +
+            '<button type="button" class="btn btn-primary" style="width:100%" data-action="submit-create-league">Vytvořit ligu</button>';
+        } else if (activeModal.type === 'hof' && league) {
+          const yr = activeModal.year;
+          const existing = yr ? (league.hallOfFame || []).find(function (h) { return Number(h.year) === Number(yr); }) : null;
+          title = existing ? ('Upravit sezónu ' + existing.year) : 'Přidat ročník do Síně slávy';
+          body =
+            '<div class="field"><label>Rok sezóny</label><input id="hofYear" type="number" value="' + esc(existing ? existing.year : '') + '"' + (existing ? ' readonly' : '') + ' /></div>' +
+            '<div class="grid-2">' +
+              '<div class="field"><label>1. místo</label><input id="hof1" value="' + esc(existing ? existing.first : '') + '" /></div>' +
+              '<div class="field"><label>Body (1.)</label><input id="hof1Pts" type="number" value="' + esc(existing && existing.firstPts != null ? existing.firstPts : '') + '" /></div>' +
+            '</div>' +
+            '<div class="grid-2">' +
+              '<div class="field"><label>2. místo</label><input id="hof2" value="' + esc(existing ? existing.second : '') + '" /></div>' +
+              '<div class="field"><label>Body (2.)</label><input id="hof2Pts" type="number" value="' + esc(existing && existing.secondPts != null ? existing.secondPts : '') + '" /></div>' +
+            '</div>' +
+            '<div class="grid-2">' +
+              '<div class="field"><label>3. místo</label><input id="hof3" value="' + esc(existing ? existing.third : '') + '" /></div>' +
+              '<div class="field"><label>Body (3.)</label><input id="hof3Pts" type="number" value="' + esc(existing && existing.thirdPts != null ? existing.thirdPts : '') + '" /></div>' +
+            '</div>' +
+            '<div class="field"><label>Poznámka</label><input id="hofNote" value="' + esc(existing ? (existing.note || '') : '') + '" /></div>' +
+            '<div class="between mt2">' +
+              (existing ? '<button type="button" class="btn btn-danger btn-sm" data-action="delete-hof-year" data-val="' + esc(existing.year) + '">Smazat ročník</button>' : '<span></span>') +
+              '<button type="button" class="btn btn-primary btn-sm" data-action="save-hof-year">Uložit</button>' +
+            '</div>';
+        }
+
+        root.innerHTML =
+          '<div class="modal-bg" data-action="close-modal-bg">' +
+            '<div class="modal-box">' +
+              '<div class="modal-head">' +
+                '<strong style="font-size:15px">' + esc(title) + '</strong>' +
+                '<button type="button" class="btn btn-ghost btn-sm" data-action="close-modal">' + ICONS.x + '</button>' +
+              '</div>' +
+              '<div class="modal-body">' + body + '</div>' +
+            '</div>' +
+          '</div>';
+      }
+
+      function render() {
+        const root = document.getElementById('app');
+        if (!root) return;
+        if (!state.session.user) {
+          root.innerHTML = renderAuth();
+          renderModal();
+          return;
+        }
+        const league = getLeague();
+        if (!league) {
+          root.innerHTML = renderHub();
+          renderModal();
+          return;
+        }
+        let content = '';
+        if (state.session.tab === 'tip') content = renderTipTab(league);
+        else if (state.session.tab === 'compare') content = renderCompareTab(league);
+        else if (state.session.tab === 'hof') content = renderHallOfFameTab(league);
+        else if (state.session.tab === 'rules') content = renderRulesTab(league);
+        else if (state.session.tab === 'admin' && isLeagueAdmin(league)) content = renderAdminTab(league);
+        else content = renderOverviewTab(league);
+
+        root.innerHTML = renderHeader(true) + '<main class="main">' + content + '</main>';
+        renderModal();
+      }
+
+      function preserveScrollAndRender() {
+        const y = window.scrollY;
+        render();
+        window.scrollTo(0, y);
+      }
+
+      // ======================================================================
+      // 7. EVENTS
+      // ======================================================================
+      document.addEventListener('input', function (e) {
+        if (e.target && e.target.id === 'pickerSearchInput' && activeModal && activeModal.type === 'picker') {
+          pickerSearch = e.target.value || '';
+          const league = getLeague();
+          const host = document.getElementById('pickerListHost');
+          if (league && host) {
+            host.innerHTML = buildPickerListHtml(league);
+          }
+        }
+      });
+
+      document.addEventListener('submit', async function (e) {
+        if (e.target.id === 'loginForm') {
+          e.preventDefault();
+          showAuthError('');
+          const nameEl = document.getElementById('loginName');
+          const pwEl = document.getElementById('loginPw');
+          const btnEl = document.getElementById('loginSubmitBtn');
+          const nameInput = (nameEl ? nameEl.value : '').trim();
+          const pwInput = (pwEl ? pwEl.value : '').trim();
+          if (!nameInput || !pwInput) {
+            showAuthError('Vyplň jméno a heslo.');
+            toast('Vyplň jméno a heslo.', 'err');
+            return;
+          }
+
+          if (btnEl) { btnEl.disabled = true; btnEl.textContent = 'Přihlašuji...'; }
+          try {
+            let driveOk = true;
+            if (getDriveUrl()) {
+              driveOk = await loadFromDrive(true, true);
+            }
+
+            const key = normalizeNameKey(nameInput);
+            const user = state.users.find(function (u) { return normalizeNameKey(u.name) === key; });
+            const storedPw = user ? String(user.password != null ? user.password : (user.pw != null ? user.pw : '')) : '';
+
+            if (!user || storedPw !== pwInput) {
+              const errMsg = !driveOk
+                ? 'Neplatné jméno nebo heslo (nepodařilo se načíst aktuální hesla z Google Disku).'
+                : 'Neplatné jméno nebo heslo.';
+              showAuthError(errMsg);
+              toast(errMsg, 'err');
+              return;
+            }
+
+            user.lastLoginAt = new Date().toISOString();
+            state.session.user = user.name;
+            if (!state.session.leagueId && state.leagues[0]) state.session.leagueId = state.leagues[0].id;
+            recordAndSave('LOGIN', 'Přihlášení do aplikace', '-', user.name);
+            toast('Vítej zpět, ' + user.name + '!');
+            render();
+          } catch (err) {
+            showAuthError('Chyba přihlášení. Zkus to prosím znovu.');
+            toast('Chyba přihlášení.', 'err');
+          } finally {
+            const curBtn = document.getElementById('loginSubmitBtn');
+            if (curBtn) { curBtn.disabled = false; curBtn.textContent = 'Přihlásit se'; }
+          }
+          return;
+        }
+
+        if (e.target.id === 'regForm') {
+          e.preventDefault();
+          showAuthError('');
+          const nameInput = (document.getElementById('regName').value || '').trim();
+          const pw1 = (document.getElementById('regPw').value || '').trim();
+          const pw2 = (document.getElementById('regPw2').value || '').trim();
+          const codeInput = (document.getElementById('regCode').value || '').trim().toUpperCase();
+          const btnEl = document.getElementById('regSubmitBtn');
+
+          if (!nameInput || !pw1) { showAuthError('Vyplň jméno i heslo.'); toast('Vyplň jméno i heslo.', 'err'); return; }
+          if (pw1 !== pw2) { showAuthError('Hesla se neshodují.'); toast('Hesla se neshodují.', 'err'); return; }
+
+          if (btnEl) { btnEl.disabled = true; btnEl.textContent = 'Vytvářím účet...'; }
+          try {
+            if (getDriveUrl()) await loadFromDrive(true, true);
+
+            const key = normalizeNameKey(nameInput);
+            if (state.users.some(function (u) { return normalizeNameKey(u.name) === key; })) {
+              showAuthError('Účet s tímto jménem už existuje.');
+              toast('Účet s tímto jménem už existuje.', 'err');
+              return;
+            }
+
+            const nowIso = new Date().toISOString();
+            state.users.push({
+              name: nameInput,
+              password: pw1,
+              isGlobalAdmin: false,
+              createdAt: nowIso,
+              lastLoginAt: nowIso
+            });
+
+            let joinedLeague = null;
+            if (codeInput) {
+              joinedLeague = state.leagues.find(function (l) { return String(l.code || '').toUpperCase() === codeInput; });
+            } else {
+              joinedLeague = state.leagues[0] || null;
+            }
+
+            if (joinedLeague) {
+              if (joinedLeague.members.indexOf(nameInput) === -1) joinedLeague.members.push(nameInput);
+              state.session.leagueId = joinedLeague.id;
+            } else {
+              state.session.leagueId = null;
+            }
+
+            state.session.user = nameInput;
+            state.session.tab = 'overview';
+            recordAndSave('REGISTER', 'Nový účet' + (joinedLeague ? ' (liga ' + joinedLeague.name + ')' : ''), joinedLeague ? joinedLeague.name : '-', nameInput);
+            toast('Účet ' + nameInput + ' byl vytvořen.');
+            render();
+          } catch (err) {
+            showAuthError('Chyba při registraci. Zkus to prosím znovu.');
+            toast('Chyba při registraci.', 'err');
+          } finally {
+            const curBtn = document.getElementById('regSubmitBtn');
+            if (curBtn) { curBtn.disabled = false; curBtn.textContent = 'Vytvořit účet'; }
+          }
+        }
+      });
+
+      document.addEventListener('change', function (e) {
+        const ch = e.target.getAttribute('data-change');
+        if (!ch) return;
+        const league = getLeague();
+        if (ch === 'select-tip-race') {
+          state.session.selectedTipRaceId = e.target.value;
+          saveLocalOnly();
+          preserveScrollAndRender();
+        } else if (ch === 'select-compare-race') {
+          state.session.selectedCompareRaceId = e.target.value;
+          saveLocalOnly();
+          preserveScrollAndRender();
+        } else if (ch === 'select-admin-race') {
+          state.session.selectedAdminRaceId = e.target.value;
+          pendingDeleteRaceId = null;
+          saveLocalOnly();
+          preserveScrollAndRender();
+        } else if (ch === 'admin-race-deadline' && league && isLeagueAdmin(league)) {
+          const rId = e.target.getAttribute('data-race');
+          const race = league.races.find(function (r) { return r.id === rId; });
+          if (race) {
+            race.deadline = e.target.value;
+            recordAndSave('DEADLINE_CHANGE', race.name + ' -> ' + race.deadline, league.name);
+            toast('Uzávěrka uložena.');
+          }
+        } else if (ch === 'filter-log-user') {
+          logFilterUser = e.target.value;
+          preserveScrollAndRender();
+        } else if (ch === 'filter-log-action') {
+          logFilterAction = e.target.value;
+          preserveScrollAndRender();
+        }
+      });
+
+      document.addEventListener('click', function (e) {
+        const btn = e.target.closest('[data-action]');
+        if (!btn) return;
+        const act = btn.getAttribute('data-action');
+        const val = btn.getAttribute('data-val');
+        const league = getLeague();
+
+        if (act === 'close-modal') { activeModal = null; pickerSearch = ''; renderModal(); return; }
+        if (act === 'close-modal-bg') {
+          if (e.target === btn) { activeModal = null; pickerSearch = ''; renderModal(); }
+          return;
+        }
+        if (act === 'auth-tab') {
+          state.session.authTab = val;
+          render();
+          return;
+        }
+        if (act === 'logout') {
+          const who = state.session.user;
+          recordAndSave('LOGOUT', 'Odhlášení', '-', who);
+          state.session.user = null;
+          activeModal = null;
+          saveLocalOnly();
+          render();
+          return;
+        }
+        if (act === 'sync-now') {
+          if (!getDriveUrl()) { toast('Není nastavena adresa Google Apps Scriptu.', 'info'); return; }
+          loadFromDrive(false, false);
+          return;
+        }
+        if (act === 'go-hub') {
+          state.session.leagueId = null;
+          pendingDeleteLeagueId = null;
+          saveLocalOnly();
+          render();
+          return;
+        }
+        if (act === 'enter-league') {
+          const target = state.leagues.find(function (l) { return l.id === val; });
+          if (target) {
+            state.session.leagueId = target.id;
+            state.session.tab = 'overview';
+            const firstRaceId = target.races[0] ? target.races[0].id : null;
+            state.session.selectedTipRaceId = firstRaceId;
+            state.session.selectedCompareRaceId = firstRaceId;
+            state.session.selectedAdminRaceId = firstRaceId;
+            state.session.chartStepPoints = null;
+            state.session.chartStepRank = null;
+            saveLocalOnly();
+            render();
+          }
+          return;
+        }
+        if (act === 'ask-delete-league') { pendingDeleteLeagueId = val; preserveScrollAndRender(); return; }
+        if (act === 'cancel-delete-league') { pendingDeleteLeagueId = null; preserveScrollAndRender(); return; }
+        if (act === 'confirm-delete-league') {
+          const target = state.leagues.find(function (l) { return l.id === val; });
+          if (target && isLeagueAdmin(target) && state.leagues.length > 1) {
+            state.leagues = state.leagues.filter(function (l) { return l.id !== val; });
+            pendingDeleteLeagueId = null;
+            recordAndSave('LEAGUE_DELETE', 'Smazána liga ' + target.name, target.name);
+            toast('Liga ' + target.name + ' smazána.');
+            render();
+          }
+          return;
+        }
+        if (act === 'nav-tab') {
+          state.session.tab = val;
+          saveLocalOnly();
+          render();
+          return;
+        }
+        if (act === 'admin-sub') {
+          state.session.adminSubTab = val;
+          saveLocalOnly();
+          preserveScrollAndRender();
+          return;
+        }
+        if (act === 'go-tip-race') {
+          state.session.selectedTipRaceId = val;
+          state.session.tab = 'tip';
+          saveLocalOnly();
+          preserveScrollAndRender();
+          return;
+        }
+        if (act === 'toggle-hof-detail') {
+          expandedHofYears[val] = !expandedHofYears[val];
+          preserveScrollAndRender();
+          return;
+        }
+        if (act === 'hof-chart-nav' && league) {
+          const year = btn.getAttribute('data-year');
+          const mode = btn.getAttribute('data-mode');
+          const entry = (league.hallOfFame || []).find(function (h) { return String(h.year) === String(year); });
+          if (!entry || !Array.isArray(entry.races) || !entry.races.length) return;
+          const maxIdx = entry.races.length - 1;
+          const key = year + '_' + mode;
+          let cur = typeof hofChartStep[key] === 'number' ? hofChartStep[key] : maxIdx;
+          if (val === 'first') cur = 0;
+          else if (val === 'prev') cur = Math.max(0, cur - 1);
+          else if (val === 'next') cur = Math.min(maxIdx, cur + 1);
+          else if (val === 'last') cur = maxIdx;
+          hofChartStep[key] = cur;
+          updateHofChartInPlace(year, mode);
+          return;
+        }
+        if (act === 'chart-nav' && league) {
+          const mode = btn.getAttribute('data-mode');
+          const st = computeStandings(league);
+          const maxIdx = Math.max(0, st.evaluatedRaces.length - 1);
+          const prop = mode === 'rank' ? 'chartStepRank' : 'chartStepPoints';
+          let cur = typeof state.session[prop] === 'number' ? state.session[prop] : maxIdx;
+          if (val === 'first') cur = 0;
+          else if (val === 'prev') cur = Math.max(0, cur - 1);
+          else if (val === 'next') cur = Math.min(maxIdx, cur + 1);
+          else if (val === 'last') cur = maxIdx;
+          state.session[prop] = cur;
+          updateChartInPlace(mode);
+          return;
+        }
+
+        // Open modals
+        if (act === 'open-account') { activeModal = { type: 'account' }; renderModal(); return; }
+        if (act === 'open-join-league') { activeModal = { type: 'join-league' }; renderModal(); return; }
+        if (act === 'open-create-league') { activeModal = { type: 'create-league' }; renderModal(); return; }
+        if (act === 'open-hof-modal') { activeModal = { type: 'hof', year: val || null }; renderModal(); return; }
+
+        if (act === 'save-account-pw') {
+          const oldPw = (document.getElementById('accOldPw').value || '').trim();
+          const newPw = (document.getElementById('accNewPw').value || '').trim();
+          const newPw2 = (document.getElementById('accNewPw2').value || '').trim();
+          const u = state.users.find(function (x) { return x.name === state.session.user; });
+          if (!u || u.password !== oldPw) { toast('Současné heslo nesouhlasí.', 'err'); return; }
+          if (!newPw || newPw !== newPw2) { toast('Nová hesla se neshodují.', 'err'); return; }
+          u.password = newPw;
+          activeModal = null;
+          recordAndSave('PASSWORD_CHANGE', 'Změna vlastního hesla', '-', u.name);
+          toast('Heslo bylo úspěšně změněno.');
+          renderModal();
+          return;
+        }
+
+        if (act === 'submit-join-league') {
+          const code = (document.getElementById('joinLeagueCode').value || '').trim().toUpperCase();
+          const target = state.leagues.find(function (l) { return String(l.code || '').toUpperCase() === code; });
+          if (!target) { toast('Liga s tímto kódem neexistuje.', 'err'); return; }
+          if (target.members.indexOf(state.session.user) === -1) target.members.push(state.session.user);
+          state.session.leagueId = target.id;
+          activeModal = null;
+          recordAndSave('LEAGUE_JOIN', 'Připojení k lize ' + target.name, target.name);
+          toast('Připojen k lize ' + target.name);
+          render();
+          return;
+        }
+
+        if (act === 'submit-create-league') {
+          const name = (document.getElementById('newLgName').value || '').trim();
+          const series = document.getElementById('newLgSeries').value;
+          const year = Number(document.getElementById('newLgYear').value) || 2027;
+          const code = ((document.getElementById('newLgCode').value || '').trim() || ('MS' + Math.floor(1000 + Math.random() * 9000))).toUpperCase();
+          if (!name) { toast('Zadej název ligy.', 'err'); return; }
+          const id = 'lg_' + Date.now();
+          const newLg = {
+            id: id,
+            name: name,
+            series: series,
+            seasonYear: year,
+            code: code,
+            members: [state.session.user],
+            admins: [state.session.user],
+            drivers: series === 'Stock Car Pro Series' ? STOCK_CAR_2026_DRIVERS.map(function (d) { return Object.assign({}, d); }) : F1_2027_DRIVERS.map(function (d) { return Object.assign({}, d); }),
+            teams: series === 'Stock Car Pro Series' ? STOCK_CAR_2026_TEAMS.map(function (t) { return Object.assign({}, t); }) : F1_2027_TEAMS.map(function (t) { return Object.assign({}, t); }),
+            races: [
+              { id: 'r1_' + Date.now(), round: 1, country: 'GP', name: '1. závod sezóny', circuit: '', isSprint: false, deadline: '', isLocked: false, results: emptyRaceRes(10) }
+            ],
+            tips: {},
+            hallOfFame: [],
+            rules: JSON.parse(JSON.stringify(createDefaultState().leagues[0].rules))
+          };
+          state.leagues.push(newLg);
+          state.session.leagueId = id;
+          state.session.tab = 'overview';
+          state.session.selectedTipRaceId = newLg.races[0].id;
+          state.session.selectedCompareRaceId = newLg.races[0].id;
+          state.session.selectedAdminRaceId = newLg.races[0].id;
+          activeModal = null;
+          recordAndSave('LEAGUE_CREATE', 'Vytvořena liga ' + name + ' (' + code + ')', name);
+          toast('Liga ' + name + ' vytvořena.');
+          render();
+          return;
+        }
+
+        // Picker modal
+        if (act === 'open-picker' && league) {
+          const target = btn.getAttribute('data-target');
+          const raceId = btn.getAttribute('data-race');
+          const field = btn.getAttribute('data-field');
+          const idx = btn.hasAttribute('data-idx') ? Number(btn.getAttribute('data-idx')) : null;
+          const kind = btn.getAttribute('data-kind') || 'driver';
+          const race = league.races.find(function (r) { return r.id === raceId; });
+          if (!race) return;
+          if (target === 'tip' && isRaceClosed(race)) { toast('Tipování pro tento závod je uzavřeno.', 'err'); return; }
+
+          let current = '';
+          if (target === 'result') {
+            current = field === 'top' ? (race.results.top[idx] || '') : (race.results[field] || '');
+          } else {
+            const t = league.tips[raceId] && league.tips[raceId][state.session.user];
+            if (t) current = field === 'top' ? ((t.top && t.top[idx]) || '') : (t[field] || '');
+          }
+          pickerSearch = '';
+          activeModal = { type: 'picker', target: target, raceId: raceId, field: field, idx: idx, kind: kind, current: current };
+          renderModal();
+          return;
+        }
+
+        if (act === 'pick-val' && activeModal && activeModal.type === 'picker' && league) {
+          const race = league.races.find(function (r) { return r.id === activeModal.raceId; });
+          if (!race) return;
+          const topN = (league.rules.config && league.rules.config.topN) || 10;
+
+          if (activeModal.target === 'result' && isLeagueAdmin(league)) {
+            if (!race.results) race.results = emptyRaceRes(topN);
+            if (activeModal.field === 'top') {
+              if (val) {
+                const oldIdx = race.results.top.indexOf(val);
+                if (oldIdx !== -1 && oldIdx !== activeModal.idx) race.results.top[oldIdx] = race.results.top[activeModal.idx] || '';
+              }
+              race.results.top[activeModal.idx] = val;
+            } else {
+              race.results[activeModal.field] = val;
+            }
+            const fieldLabel = activeModal.field;
+            activeModal = null;
+            pickerSearch = '';
+            recordAndSave('RESULT_EDIT', race.name + ' (' + fieldLabel + ')', league.name);
+            preserveScrollAndRender();
+            return;
+          }
+
+          if (activeModal.target === 'tip') {
+            if (isRaceClosed(race)) { toast('Uzávěrka už skončila.', 'err'); activeModal = null; renderModal(); return; }
+            if (!league.tips[race.id]) league.tips[race.id] = {};
+            if (!league.tips[race.id][state.session.user]) {
+              league.tips[race.id][state.session.user] = { top: Array(topN).fill(''), pole: '', fastestLap: '', pitStop: '', sprintPole: '', sprintWinner: '' };
+            }
+            const t = league.tips[race.id][state.session.user];
+            if (!Array.isArray(t.top)) t.top = Array(topN).fill('');
+            while (t.top.length < topN) t.top.push('');
+            if (activeModal.field === 'top') {
+              if (val) {
+                const oldIdx = t.top.indexOf(val);
+                if (oldIdx !== -1 && oldIdx !== activeModal.idx) t.top[oldIdx] = t.top[activeModal.idx] || '';
+              }
+              t.top[activeModal.idx] = val;
+            } else {
+              t[activeModal.field] = val;
+            }
+            t.updatedAt = new Date().toISOString();
+            activeModal = null;
+            pickerSearch = '';
+            recordAndSave('TIP_SAVE', race.name, league.name);
+            preserveScrollAndRender();
+            return;
+          }
+        }
+
+        // Up/Down arrows for Tips & Results
+        if (act === 'move-tip' && league) {
+          const rId = btn.getAttribute('data-race');
+          const idx = Number(btn.getAttribute('data-idx'));
+          const dir = Number(btn.getAttribute('data-dir'));
+          const race = league.races.find(function (r) { return r.id === rId; });
+          if (!race || isRaceClosed(race)) return;
+          const topN = (league.rules.config && league.rules.config.topN) || 10;
+          const targetIdx = idx + dir;
+          if (targetIdx < 0 || targetIdx >= topN) return;
+          if (!league.tips[rId]) league.tips[rId] = {};
+          if (!league.tips[rId][state.session.user]) {
+            league.tips[rId][state.session.user] = { top: Array(topN).fill(''), pole: '', fastestLap: '', pitStop: '', sprintPole: '', sprintWinner: '' };
+          }
+          const t = league.tips[rId][state.session.user];
+          while (t.top.length < topN) t.top.push('');
+          const tmp = t.top[idx];
+          t.top[idx] = t.top[targetIdx];
+          t.top[targetIdx] = tmp;
+          t.updatedAt = new Date().toISOString();
+          recordAndSave('TIP_MOVE', race.name + ' P' + (idx + 1) + ' <-> P' + (targetIdx + 1), league.name);
+          preserveScrollAndRender();
+          return;
+        }
+
+        if (act === 'move-result' && league && isLeagueAdmin(league)) {
+          const rId = btn.getAttribute('data-race');
+          const idx = Number(btn.getAttribute('data-idx'));
+          const dir = Number(btn.getAttribute('data-dir'));
+          const race = league.races.find(function (r) { return r.id === rId; });
+          if (!race) return;
+          const topN = (league.rules.config && league.rules.config.topN) || 10;
+          const targetIdx = idx + dir;
+          if (targetIdx < 0 || targetIdx >= topN) return;
+          if (!race.results) race.results = emptyRaceRes(topN);
+          const tmp = race.results.top[idx];
+          race.results.top[idx] = race.results.top[targetIdx];
+          race.results.top[targetIdx] = tmp;
+          recordAndSave('RESULT_MOVE', race.name + ' P' + (idx + 1) + ' <-> P' + (targetIdx + 1), league.name);
+          preserveScrollAndRender();
+          return;
+        }
+
+        if (act === 'clear-tip' && league) {
+          const rId = val;
+          const race = league.races.find(function (r) { return r.id === rId; });
+          if (!race || isRaceClosed(race)) return;
+          const topN = (league.rules.config && league.rules.config.topN) || 10;
+          if (!league.tips[rId]) league.tips[rId] = {};
+          league.tips[rId][state.session.user] = { top: Array(topN).fill(''), pole: '', fastestLap: '', pitStop: '', sprintPole: '', sprintWinner: '', updatedAt: new Date().toISOString() };
+          recordAndSave('TIP_CLEAR', race.name + ' - tip vymazán', league.name);
+          toast('Tip byl vymazán.');
+          preserveScrollAndRender();
+          return;
+        }
+
+        if (act === 'clear-result' && league && isLeagueAdmin(league)) {
+          const race = league.races.find(function (r) { return r.id === val; });
+          if (!race) return;
+          const topN = (league.rules.config && league.rules.config.topN) || 10;
+          race.results = emptyRaceRes(topN);
+          recordAndSave('RESULT_CLEAR', race.name + ' - výsledky vymazány', league.name);
+          toast('Výsledky vymazány.');
+          preserveScrollAndRender();
+          return;
+        }
+
+        // Hall of Fame save/delete
+        if (act === 'save-hof-year' && league && isLeagueAdmin(league)) {
+          const year = Number(document.getElementById('hofYear').value);
+          const first = (document.getElementById('hof1').value || '').trim();
+          const second = (document.getElementById('hof2').value || '').trim();
+          const third = (document.getElementById('hof3').value || '').trim();
+          const fpRaw = (document.getElementById('hof1Pts').value || '').trim();
+          const spRaw = (document.getElementById('hof2Pts').value || '').trim();
+          const tpRaw = (document.getElementById('hof3Pts').value || '').trim();
+          const note = (document.getElementById('hofNote').value || '').trim();
+          if (!year) { toast('Zadej platný rok.', 'err'); return; }
+          const idx = league.hallOfFame.findIndex(function (h) { return Number(h.year) === year; });
+          const prev = idx !== -1 ? league.hallOfFame[idx] : null;
+          const rec = { year: year, first: first, second: second, third: third, note: note };
+          if (fpRaw !== '') rec.firstPts = Number(fpRaw);
+          if (spRaw !== '') rec.secondPts = Number(spRaw);
+          if (tpRaw !== '') rec.thirdPts = Number(tpRaw);
+          if (prev && Array.isArray(prev.races)) rec.races = prev.races;
+          if (prev && Array.isArray(prev.standings)) rec.standings = prev.standings;
+          if (idx !== -1) league.hallOfFame[idx] = rec;
+          else league.hallOfFame.push(rec);
+          activeModal = null;
+          recordAndSave('HOF_SAVE', 'Síň slávy ' + year, league.name);
+          toast('Ročník ' + year + ' uložen.');
+          preserveScrollAndRender();
+          return;
+        }
+
+        if (act === 'delete-hof-year' && league && isLeagueAdmin(league)) {
+          league.hallOfFame = league.hallOfFame.filter(function (h) { return Number(h.year) !== Number(val); });
+          activeModal = null;
+          recordAndSave('HOF_DELETE', 'Smazán ročník ' + val, league.name);
+          toast('Ročník ' + val + ' smazán.');
+          preserveScrollAndRender();
+          return;
+        }
+
+        // Admin race actions
+        if (act === 'admin-toggle-lock' && league && isLeagueAdmin(league)) {
+          const race = league.races.find(function (r) { return r.id === val; });
+          if (race) {
+            race.isLocked = !race.isLocked;
+            recordAndSave('RACE_LOCK', race.name + (race.isLocked ? ' zamčeno' : ' odemčeno'), league.name);
+            preserveScrollAndRender();
+          }
+          return;
+        }
+        if (act === 'admin-toggle-sprint' && league && isLeagueAdmin(league)) {
+          const race = league.races.find(function (r) { return r.id === val; });
+          if (race) {
+            race.isSprint = !race.isSprint;
+            recordAndSave('RACE_SPRINT', race.name + (race.isSprint ? ' sprint zapnut' : ' sprint vypnut'), league.name);
+            preserveScrollAndRender();
+          }
+          return;
+        }
+        if (act === 'ask-delete-race') { pendingDeleteRaceId = val; preserveScrollAndRender(); return; }
+        if (act === 'cancel-delete-race') { pendingDeleteRaceId = null; preserveScrollAndRender(); return; }
+        if (act === 'confirm-delete-race' && league && isLeagueAdmin(league)) {
+          const race = league.races.find(function (r) { return r.id === val; });
+          league.races = league.races.filter(function (r) { return r.id !== val; });
+          league.races.forEach(function (r, idx) { r.round = idx + 1; });
+          pendingDeleteRaceId = null;
+          state.session.selectedAdminRaceId = league.races[0] ? league.races[0].id : null;
+          recordAndSave('RACE_DELETE', 'Smazán závod ' + (race ? race.name : val), league.name);
+          toast('Závod smazán.');
+          preserveScrollAndRender();
+          return;
+        }
+        if (act === 'admin-add-race' && league && isLeagueAdmin(league)) {
+          const name = (document.getElementById('newRaceName').value || '').trim();
+          const circuit = (document.getElementById('newRaceCircuit').value || '').trim();
+          const country = ((document.getElementById('newRaceCountry').value || '').trim() || 'GP').toUpperCase();
+          const deadline = document.getElementById('newRaceDeadline').value || '';
+          const isSprint = Boolean(document.getElementById('newRaceSprint').checked);
+          if (!name) { toast('Zadej název závodu.', 'err'); return; }
+          const topN = (league.rules.config && league.rules.config.topN) || 10;
+          const newRace = {
+            id: 'r_' + Date.now(),
+            round: league.races.length + 1,
+            country: country,
+            name: name,
+            circuit: circuit,
+            isSprint: isSprint,
+            deadline: deadline,
+            isLocked: false,
+            results: emptyRaceRes(topN)
+          };
+          league.races.push(newRace);
+          state.session.selectedAdminRaceId = newRace.id;
+          recordAndSave('RACE_ADD', 'Přidán závod ' + name, league.name);
+          toast('Závod ' + name + ' přidán.');
+          preserveScrollAndRender();
+          return;
+        }
+
+        // Admin players actions
+        if (act === 'admin-add-player' && league && isLeagueAdmin(league)) {
+          const name = (document.getElementById('admNewPlayerName').value || '').trim();
+          const pw = (document.getElementById('admNewPlayerPw').value || '').trim() || '1234';
+          if (!name) { toast('Zadej jméno hráče.', 'err'); return; }
+          if (league.members.indexOf(name) === -1) league.members.push(name);
+          if (!state.users.some(function (u) { return u.name.toLowerCase() === name.toLowerCase(); })) {
+            state.users.push({ name: name, password: pw, isGlobalAdmin: false, createdAt: new Date().toISOString(), lastLoginAt: null });
+          }
+          recordAndSave('PLAYER_ADD', 'Přidán hráč ' + name, league.name);
+          toast('Hráč ' + name + ' přidán (heslo: ' + pw + ').');
+          preserveScrollAndRender();
+          return;
+        }
+        if (act === 'admin-toggle-role' && league && isLeagueAdmin(league)) {
+          const idx = league.admins.indexOf(val);
+          if (idx === -1) league.admins.push(val);
+          else if (league.admins.length > 1) league.admins.splice(idx, 1);
+          recordAndSave('ROLE_CHANGE', 'Role admina změněna pro ' + val, league.name);
+          preserveScrollAndRender();
+          return;
+        }
+        if (act === 'admin-reset-pw' && league && isLeagueAdmin(league)) {
+          const u = state.users.find(function (x) { return x.name === val; });
+          if (u) {
+            u.password = '1234';
+            recordAndSave('PW_RESET', 'Reset hesla pro ' + val, league.name);
+            toast('Heslo pro ' + val + ' nastaveno na 1234.');
+          }
+          return;
+        }
+        if (act === 'admin-remove-player' && league && isLeagueAdmin(league)) {
+          league.members = league.members.filter(function (m) { return m !== val; });
+          league.admins = league.admins.filter(function (a) { return a !== val; });
+          recordAndSave('PLAYER_REMOVE', 'Odebrán hráč ' + val, league.name);
+          toast('Hráč ' + val + ' odebrán z ligy.');
+          preserveScrollAndRender();
+          return;
+        }
+
+        // Admin roster actions
+        if (act === 'admin-add-driver' && league && isLeagueAdmin(league)) {
+          const name = (document.getElementById('admDrvName').value || '').trim();
+          const code = ((document.getElementById('admDrvCode').value || '').trim() || deriveDriverCode(name)).toUpperCase();
+          const num = (document.getElementById('admDrvNum').value || '').trim();
+          const team = document.getElementById('admDrvTeam').value || 'Ostatní';
+          if (!name) { toast('Zadej jméno jezdce.', 'err'); return; }
+          league.drivers.push({ name: name, code: code, num: num, team: team });
+          recordAndSave('DRIVER_ADD', 'Přidán jezdec ' + name, league.name);
+          preserveScrollAndRender();
+          return;
+        }
+        if (act === 'admin-del-driver' && league && isLeagueAdmin(league)) {
+          league.drivers = league.drivers.filter(function (d) { return d.name !== val; });
+          recordAndSave('DRIVER_DELETE', 'Odebrán jezdec ' + val, league.name);
+          preserveScrollAndRender();
+          return;
+        }
+        if (act === 'admin-add-team' && league && isLeagueAdmin(league)) {
+          const name = (document.getElementById('admTeamName').value || '').trim();
+          const color = document.getElementById('admTeamColor').value || '#e10600';
+          if (!name) { toast('Zadej název týmu.', 'err'); return; }
+          league.teams.push({ name: name, color: color });
+          recordAndSave('TEAM_ADD', 'Přidán tým ' + name, league.name);
+          preserveScrollAndRender();
+          return;
+        }
+        if (act === 'admin-del-team' && league && isLeagueAdmin(league)) {
+          league.teams = league.teams.filter(function (t) { return t.name !== val; });
+          recordAndSave('TEAM_DELETE', 'Odebrán tým ' + val, league.name);
+          preserveScrollAndRender();
+          return;
+        }
+
+        // Admin rules save
+        if (act === 'admin-save-rules' && league && isLeagueAdmin(league)) {
+          league.rules.config.topN = Math.max(3, Math.min(20, Number(document.getElementById('ruleTopN').value) || 10));
+          league.rules.scoring.exactTop1 = Math.max(1, Number(document.getElementById('ruleTop1').value) || 2);
+          league.rules.scoring.exactOther = Math.max(1, Number(document.getElementById('ruleOther').value) || 1);
+          league.rules.config.hasPole = Boolean(document.getElementById('rulePole').checked);
+          league.rules.config.hasFastestLap = Boolean(document.getElementById('ruleFl').checked);
+          league.rules.config.hasPitStop = Boolean(document.getElementById('rulePit').checked);
+          league.rules.config.hasSprint = Boolean(document.getElementById('ruleSpr').checked);
+          recordAndSave('RULES_SAVE', 'Upraveno bodování ligy', league.name);
+          toast('Pravidla uložena.');
+          preserveScrollAndRender();
+          return;
+        }
+
+        // Admin Drive & Export
+        if (act === 'save-drive-url') {
+          const url = (document.getElementById('admDriveUrl').value || '').trim();
+          safeSet(DRIVE_URL_KEY, url);
+          toast('Adresa uložena, připojuji...');
+          loadFromDrive(false, false);
+          return;
+        }
+        if (act === 'force-push-drive') {
+          if (!getDriveUrl()) { toast('Nejdřív zadej a ulož Web App URL.', 'err'); return; }
+          saveAllToDrive('MANUAL_BACKUP', state.session.user).then(function (ok) {
+            toast(ok ? 'Vše uloženo na Google Disk.' : 'Uložení na Disk se nezdařilo.', ok ? 'ok' : 'err');
+          });
+          return;
+        }
+        if (act === 'force-pull-drive') {
+          if (!getDriveUrl()) { toast('Nejdřív zadej a ulož Web App URL.', 'err'); return; }
+          loadFromDrive(false, false);
+          return;
+        }
+        if (act === 'export-json') {
+          try {
+            const payload = JSON.stringify({
+              version: 3,
+              exportedAt: new Date().toISOString(),
+              users: state.users,
+              leagues: state.leagues,
+              activityLog: state.activityLog
+            }, null, 2);
+            const blob = new Blob([payload], { type: 'application/json;charset=utf-8' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = 'tipovacka_zaloha_' + new Date().toISOString().slice(0, 10) + '.json';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+            toast('JSON záloha byla stažena.');
+          } catch (err) {
+            toast('Nepodařilo se stáhnout zálohu.', 'err');
+          }
+          return;
+        }
+        if (act === 'copy-gas') {
+          try {
+            const ta = document.createElement('textarea');
+            ta.value = getAppsScriptCode();
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.focus();
+            ta.select();
+            document.execCommand('copy');
+            document.body.removeChild(ta);
+            toast('Code.gs zkopírován do schránky.');
+          } catch (err) {
+            toast('Kopírování selhalo, zkopíruj kód ručně.', 'err');
+          }
+          return;
+        }
+      });
+
+      // Zamezení automatickému přiblížení iOS Safari při kliknutí do formulářových polí
+      // a bezpečné posunutí horní lišty pod překrytí iOS / Google Sites
+      const isTouchDevice = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0);
+      const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+      if (isTouchDevice) {
+        document.body.classList.add('is-touch');
+      }
+      function syncSafeInputFontSize() {
+        if (!isTouchDevice) return;
+        let effScale = 1;
+        if (window.visualViewport && window.visualViewport.scale > 0 && window.visualViewport.scale < 1) {
+          effScale = window.visualViewport.scale;
+        }
+        const isLandscape = Math.abs(window.orientation || 0) === 90 || (window.matchMedia && window.matchMedia('(orientation: landscape)').matches);
+        const deviceW = window.screen
+          ? (isLandscape ? Math.max(window.screen.width, window.screen.height) : Math.min(window.screen.width, window.screen.height))
+          : window.innerWidth;
+        if (deviceW > 0 && window.innerWidth > deviceW + 20) {
+          effScale = Math.min(effScale, deviceW / window.innerWidth);
+        }
+        const safePx = Math.min(32, Math.max(16, Math.ceil(16.5 / Math.max(0.5, effScale))));
+        document.documentElement.style.setProperty('--input-fs', safePx + 'px');
+        const topGuard = Math.min(100, Math.max(76, Math.round(44 / Math.max(0.45, effScale))));
+        document.documentElement.style.setProperty('--top-guard', topGuard + 'px');
+      }
+      syncSafeInputFontSize();
+      window.addEventListener('resize', syncSafeInputFontSize);
+      if (window.visualViewport) {
+        window.visualViewport.addEventListener('resize', syncSafeInputFontSize);
+      }
+
+      // Zákaz přibližování pouze na iOS (na Androidu řeší CSS touch-action, aby se nikdy neblokovalo scrollování)
+      if (isIOS) {
+        function isZoomedIn() {
+          return Boolean(window.visualViewport && window.visualViewport.scale > 1.02);
+        }
+        document.addEventListener('gesturestart', function (e) {
+          if (!isZoomedIn()) e.preventDefault();
+        }, { passive: false });
+        document.addEventListener('gesturechange', function (e) {
+          if (!isZoomedIn() || e.scale >= 1) e.preventDefault();
+        }, { passive: false });
+        document.addEventListener('gestureend', function (e) {
+          if (!isZoomedIn()) e.preventDefault();
+        }, { passive: false });
+        document.addEventListener('touchmove', function (e) {
+          if (e.touches && e.touches.length > 1 && !isZoomedIn()) e.preventDefault();
+        }, { passive: false });
+      }
+
+      // Live countdown updater
+      setInterval(function () {
+        ['overviewCountdown', 'tipCountdown'].forEach(function (id) {
+          const el = document.getElementById(id);
+          if (!el) return;
+          const dl = el.getAttribute('data-deadline');
+          if (dl) el.textContent = formatCountdown(dl);
+        });
+      }, 1000);
+
+      // Boot application
+      function initApp() {
+        render();
+        if (getDriveUrl()) {
+          loadFromDrive(true, false);
+        }
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initApp);
+      } else {
+        initApp();
+      }
+    })();
+  </script>
+</body>
+</html>
