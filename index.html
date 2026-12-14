@@ -684,37 +684,37 @@
     }
     .nav {
       position: fixed;
-      left: 50%;
-      bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+      left: 14px;
+      right: 14px;
+      bottom: calc(12px + env(safe-area-inset-bottom));
       z-index: 1000;
-      width: max-content;
-      max-width: calc(100vw - 24px);
-      transform: translateX(-50%);
-      overflow-x: auto;
-      border: 1px solid rgba(255, 255, 255, 0.16);
+      width: auto;
+      max-width: 540px;
+      margin: 0 auto;
+      overflow: visible;
+      border: 1px solid rgba(255, 255, 255, 0.2);
       border-radius: 999px;
-      background: rgba(20, 20, 28, 0.72);
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.18);
-      -webkit-backdrop-filter: blur(28px) saturate(200%);
-      backdrop-filter: blur(28px) saturate(200%);
-      scrollbar-width: none;
-      overscroll-behavior-x: contain;
+      background: rgba(24, 24, 30, 0.58);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+      -webkit-backdrop-filter: blur(22px) saturate(190%);
+      backdrop-filter: blur(22px) saturate(190%);
       touch-action: pan-x pan-y;
     }
     .nav::-webkit-scrollbar { display: none; }
     .nav-in {
-      width: max-content;
+      width: 100%;
       max-width: none;
       margin: 0;
-      padding: 6px;
+      padding: 5px;
       display: flex;
-      align-items: center;
-      justify-content: flex-start;
-      gap: 3px;
+      align-items: stretch;
+      justify-content: space-between;
+      gap: 4px;
     }
     .nav-tab {
-      flex: 0 0 clamp(48px, 12.5vw, 68px);
-      width: clamp(48px, 12.5vw, 68px);
+      flex: 1;
+      min-width: 0;
+      width: auto;
       min-height: 64px;
       padding: 7px 4px;
       display: flex;
@@ -723,33 +723,40 @@
       gap: 4px;
       border: 0;
       border-radius: 999px;
-      color: rgba(255, 255, 255, 0.66);
-      font-size: 11px;
+      color: rgba(255, 255, 255, 0.86);
+      font-size: 10px;
       line-height: 1.1;
-      white-space: normal;
+      white-space: nowrap;
       text-align: center;
     }
     .nav-tab svg { width: 18px; height: 18px; }
     .nav-label {
       display: block;
       width: 100%;
-      min-height: 24px;
-      overflow: visible;
-      text-overflow: clip;
-      white-space: normal;
-      overflow-wrap: normal;
-      word-break: normal;
+      white-space: nowrap;
       line-height: 1.12;
     }
     .nav-tab:hover { color: #fff; }
     .nav-tab.active {
-      color: #fff;
-      background: rgba(255, 255, 255, 0.14);
+      color: #FF3B30;
+      background: rgba(255, 255, 255, 0.16);
       box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
     }
-    .nav-tab.active svg { color: #ff453a; }
+    .nav-tab.active svg { color: #FF3B30; }
     .nav-tab:active { transform: scale(0.95); }
-    .main { padding: 22px 18px calc(104px + env(safe-area-inset-bottom, 0px)); }
+    .main { padding: 22px 18px calc(96px + env(safe-area-inset-bottom)); }
+
+    .delete-confirm {
+      width: 100%;
+      padding: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.07);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      -webkit-backdrop-filter: blur(18px) saturate(160%);
+      backdrop-filter: blur(18px) saturate(160%);
+    }
+    .delete-confirm-note { display: block; margin: 0 0 10px 28px; font-size: 11px; line-height: 1.35; color: var(--muted); }
 
     .card, .auth-card, .modal-box, .podium-card, .chart-svg-box,
     .slot-btn, .pick-btn, .seg, .subtab, .arrow-btn, .snap-item,
@@ -822,7 +829,7 @@
 
     @media (max-width: 640px) {
       .header-in { padding: 12px 16px; }
-      .main { padding: 16px 14px calc(104px + env(safe-area-inset-bottom, 0px)); }
+      .main { padding: 16px 14px calc(96px + env(safe-area-inset-bottom, 0px)); }
       .card { padding: 16px; }
       .toast-host { bottom: calc(84px + env(safe-area-inset-bottom, 0px)); right: 12px; left: 12px; max-width: none; }
     }
@@ -848,7 +855,7 @@
       const MAREK_PW_RESET_KEY = 'marek_pw_reset_20261213';
 
       function safeGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
-      function safeSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+      function safeSet(k, v) { try { localStorage.setItem(k, v); return true; } catch (e) { return false; } }
       function safeSessionGet(k) { try { return sessionStorage.getItem(k); } catch (e) { return null; } }
       function clearSavedUser() {
         try { localStorage.removeItem(AUTH_USER_KEY); } catch (e) {}
@@ -900,7 +907,7 @@
       ];
 
       // ======================================================================
-      // 1. DEFAULT DATA (F1 2027 & STOCK CAR PRO 2026)
+      // 1. DEFAULT DATA (F1 2027)
       // ======================================================================
       const F1_2027_TEAMS = [
         { name: 'McLaren', color: '#ff8000' },
@@ -1052,67 +1059,6 @@
         'Marek', 'Matěj', 'Matyáš', 'Natka', 'Nikol', 'Terka'
       ];
 
-      function createStockCarLeague(membersList) {
-        return {
-          id: 'stock-car-2026',
-          name: 'Stock Car Pro 2026',
-          series: 'Stock Car Pro Series',
-          seasonYear: 2026,
-          code: 'SCP2026',
-          members: (membersList && membersList.length ? membersList.slice() : DEFAULT_PLAYERS.slice()),
-          admins: ['Marek'],
-          drivers: STOCK_CAR_2026_DRIVERS.map(function (d) { return Object.assign({}, d); }),
-          teams: STOCK_CAR_2026_TEAMS.map(function (t) { return Object.assign({}, t); }),
-          races: [
-            {
-              id: 'interlagos-scp-2026',
-              round: 1,
-              country: 'BRA',
-              name: 'Interlagos',
-              circuit: 'Autódromo José Carlos Pace',
-              isSprint: true,
-              deadline: '2026-12-12T17:00',
-              isLocked: false,
-              results: emptyRaceRes(10)
-            }
-          ],
-          tips: {},
-          hallOfFame: [],
-          rules: {
-            config: {
-              topN: 10,
-              hasPole: true,
-              hasFastestLap: true,
-              hasPitStop: false,
-              hasSprint: true
-            },
-            scoring: {
-              exactTop1: 2,
-              exactOther: 1,
-              pole: 1,
-              fastestLap: 1,
-              pitStop: 1,
-              sprintPole: 1,
-              sprintWinner: 1
-            },
-            sections: [
-              {
-                title: 'Bodování závodu',
-                text: 'Přesně trefené 1. místo = 2 body. Každé další přesně trefené místo v TOP 10 = 1 bod. Bonusy (Pole position, Nejrychlejší kolo, případně Sprint Pole a Vítěz sprintu) = po 1 bodu.'
-              },
-              {
-                title: 'Uzávěrka tipů',
-                text: 'Tipy musí být uloženy před uzávěrkou závodu. Po uzávěrce už není možné tip zadat ani upravit.'
-              },
-              {
-                title: 'Rovnost bodů (Tie-break)',
-                text: 'Při shodném počtu bodů rozhoduje vyšší počet zlatých výher v jednotlivých závodech.'
-              }
-            ]
-          }
-        };
-      }
-
       const HOF_2026_REAL = {
         year: 2026,
         first: 'Adam',
@@ -1205,7 +1151,7 @@
           updatedAt: nowIso,
           migrations: initMigrations,
           users: users,
-          leagues: [defaultLeague, createStockCarLeague(DEFAULT_PLAYERS)],
+          leagues: [defaultLeague],
           activityLog: [],
           session: {
             user: null,
@@ -1330,16 +1276,9 @@
 
         // Purge league named "test"
         s.leagues = s.leagues.filter(function (lg) {
-          return lg && String(lg.name || '').trim().toLowerCase() !== 'test';
+          return lg && String(lg.name || '').trim().toLowerCase() !== 'test' && lg.id !== 'stock-car-2026';
         });
         if (!s.leagues.length) s.leagues = def.leagues;
-
-        // Ensure Stock Car Pro 2026 exists
-        const hasStockCar = s.leagues.some(function (lg) { return lg && lg.id === 'stock-car-2026'; });
-        if (!hasStockCar) {
-          const allUserNames = s.users.map(function (u) { return u.name; });
-          s.leagues.push(createStockCarLeague(allUserNames));
-        }
 
         s.leagues.forEach(function (lg) {
           if (!Array.isArray(lg.members)) lg.members = DEFAULT_PLAYERS.slice();
@@ -1388,10 +1327,16 @@
         return s;
       }
 
+      let localDemoLeagueRemoved = false;
       let state = (function () {
         try {
           const saved = safeGet(DB_KEY);
-          if (saved) return sanitizeState(JSON.parse(saved));
+          if (saved) {
+            const raw = JSON.parse(saved);
+            localDemoLeagueRemoved = Array.isArray(raw.leagues) &&
+              raw.leagues.some(function (lg) { return lg && lg.id === 'stock-car-2026'; });
+            return sanitizeState(raw);
+          }
         } catch (e) {}
         return createDefaultState();
       })();
@@ -1409,7 +1354,7 @@
         state.session.authTab = 'login';
         clearSavedUser();
       }
-      if (previousSessionUser) saveLocalOnly();
+      if (previousSessionUser || localDemoLeagueRemoved) saveLocalOnly();
 
       let activeModal = null;
       let rememberThisDevice = true;
@@ -1507,7 +1452,7 @@
         const savedState = Object.assign({}, state, {
           session: Object.assign({}, state.session, { user: null })
         });
-        safeSet(DB_KEY, JSON.stringify(savedState));
+        return safeSet(DB_KEY, JSON.stringify(savedState));
       }
 
       function toast(msg, kind) {
@@ -1901,13 +1846,15 @@
 
       function saveAllToDrive(eventAction, actorOverride, extraLeagues) {
         const url = getDriveUrl();
-        saveLocalOnly();
-        if (!url) return Promise.resolve(false);
+        const localSaved = saveLocalOnly();
+        if (!url) return Promise.resolve({ localSaved: localSaved, driveSaved: false });
 
         saveQueue = saveQueue.then(function () {
           return performDrivePush(url, eventAction, actorOverride, extraLeagues);
         }).catch(function () { return false; });
-        return saveQueue;
+        return saveQueue.then(function (driveSaved) {
+          return { localSaved: localSaved, driveSaved: driveSaved };
+        });
       }
 
       async function performDrivePush(url, eventAction, actorOverride, extraLeagues) {
@@ -1990,12 +1937,12 @@
           if (remote && (Array.isArray(remote.users) || Array.isArray(remote.leagues) || (remote.users && typeof remote.users === 'object'))) {
             const rawLeagues = Array.isArray(remote.leagues) ? remote.leagues : [];
             const hadTestLeague = rawLeagues.some(function (lg) { return lg && String(lg.name || '').trim().toLowerCase() === 'test'; });
-            const missingStockCar = !rawLeagues.some(function (lg) { return lg && lg.id === 'stock-car-2026'; });
+            const hadStockCarDemo = rawLeagues.some(function (lg) { return lg && lg.id === 'stock-car-2026'; });
             const f1Raw = rawLeagues.find(function (lg) { return lg && lg.id === 'f1-2027'; });
             const hofNeedsFix = needsHofMigration(f1Raw);
             const remoteMigrations = (remote.migrations && typeof remote.migrations === 'object') ? remote.migrations : {};
             const needsMarekPwReset = !remoteMigrations[MAREK_PW_RESET_KEY];
-            if (hadTestLeague || missingStockCar || hofNeedsFix || needsMarekPwReset) needsMigrationPush = true;
+            if (hadTestLeague || hadStockCarDemo || hofNeedsFix || needsMarekPwReset) needsMigrationPush = true;
 
             const merged = sanitizeState({
               version: 3,
@@ -2057,7 +2004,7 @@
           detail: detail || ''
         });
         if (state.activityLog.length > 300) state.activityLog = state.activityLog.slice(0, 300);
-        saveAllToDrive(action, actor, extraLeagues);
+        return saveAllToDrive(action, actor, extraLeagues);
       }
 
       function getAppsScriptCode() {
@@ -2483,7 +2430,7 @@
                 : 'Připojování...';
 
         const tabs = inLeague ? [
-          ['overview', ICONS.trophy, 'Přehled & Pořadí'],
+          ['overview', ICONS.trophy, 'Přehled'],
           ['tip', ICONS.flag, 'Tipovat'],
           ['compare', ICONS.grid, 'Tipy hráčů'],
           ['hof', ICONS.award, 'Síň slávy'],
@@ -2550,15 +2497,18 @@
                       '</div>' +
                       '<div class="between mt2">' +
                         '<span class="sm muted">' + (lg.races || []).length + ' závodů · ' + (lg.drivers || []).length + ' jezdců</span>' +
-                        '<div class="row">' +
+                        '<div class="row"' + (confirming ? ' style="width:100%"' : '') + '>' +
                           (canDel ? (
                             confirming
                               ? '<div style="width:100%;margin-bottom:4px">' +
+                                '<div class="delete-confirm">' +
                                   '<label class="remember-device" style="margin:0 0 8px">' +
                                     '<input id="deleteLeagueBackup" type="checkbox"' + (deleteLeagueBackup ? ' checked' : '') + ' />' +
                                     '<span>Smazat i zálohu ligy v tabulce</span>' +
                                   '</label>' +
+                                  '<span class="delete-confirm-note">Při zaškrtnutí se list ligy odstraní při synchronizaci aktualizovaného seznamu záloh.</span>' +
                                 '</div>' +
+                              '</div>' +
                                 '<button type="button" class="btn btn-danger btn-sm" data-action="confirm-delete-league" data-val="' + esc(lg.id) + '">Potvrdit smazání</button>' +
                                 '<button type="button" class="btn btn-sec btn-sm" data-action="cancel-delete-league">Zrušit</button>'
                               : '<button type="button" class="btn btn-danger btn-sm" data-action="ask-delete-league" data-val="' + esc(lg.id) + '">' + ICONS.trash + ' Smazat</button>'
@@ -2606,7 +2556,7 @@
 
           '<div class="card">' +
             '<div class="card-head">' +
-              '<div class="card-title">' + ICONS.trophy + ' Průběžné pořadí & Vyhlídky na titul</div>' +
+              '<div class="card-title">' + ICONS.trophy + ' Průběžné pořadí a vyhlídky na titul</div>' +
               '<span class="sm muted">Odjeto ' + evalRaces.length + ' / ' + league.races.length + ' · Max. zbývá <strong>' + st.maxRemainingPts + ' b.</strong></span>' +
             '</div>' +
             '<div class="tbl-wrap"><table><thead><tr>' +
@@ -2945,11 +2895,11 @@
       function renderAdminTab(league) {
         const sub = state.session.adminSubTab || 'races';
         const subTabs = [
-          ['races', 'Výsledky & Závody'],
-          ['players', 'Hráči & Admini'],
-          ['roster', 'Soupiska & Týmy'],
-          ['rules', 'Pravidla & Bodování'],
-          ['drive', 'Google Disk & Záloha'],
+          ['races', 'Výsledky a závody'],
+          ['players', 'Hráči a admini'],
+          ['roster', 'Soupiska a týmy'],
+          ['rules', 'Pravidla a bodování'],
+          ['drive', 'Google Disk a záloha'],
           ['logs', 'Log aktivit']
         ];
 
@@ -3138,7 +3088,7 @@
               '<div class="card-head"><div class="card-title">Google Disk připojení</div></div>' +
               '<div class="field"><label>Web App URL (končí na /exec)</label><input id="admDriveUrl" value="' + esc(getDriveUrl()) + '" /></div>' +
               '<div class="row">' +
-                '<button type="button" class="btn btn-primary btn-sm" data-action="save-drive-url">Uložit URL & Připojit</button>' +
+                '<button type="button" class="btn btn-primary btn-sm" data-action="save-drive-url">Uložit URL a připojit</button>' +
                 '<button type="button" class="btn btn-sec btn-sm" data-action="force-push-drive">Vynutit uložení na Disk</button>' +
                 '<button type="button" class="btn btn-sec btn-sm" data-action="force-pull-drive">Načíst čerstvá data z Disku</button>' +
                 '<button type="button" class="btn btn-sec btn-sm" data-action="export-json">' + ICONS.download + ' Stáhnout JSON zálohu</button>' +
@@ -3614,19 +3564,36 @@
         if (act === 'confirm-delete-league') {
           const target = state.leagues.find(function (l) { return l.id === val; });
           if (target && isLeagueAdmin(target) && state.leagues.length > 1) {
+            const targetName = target.name;
             state.leagues = state.leagues.filter(function (l) { return l.id !== val; });
+            if (state.session.leagueId === val) state.session.leagueId = null;
+            state.session.selectedTipRaceId = null;
+            state.session.selectedCompareRaceId = null;
+            state.session.selectedAdminRaceId = null;
+            state.session.chartStepPoints = null;
+            state.session.chartStepRank = null;
             pendingDeleteLeagueId = null;
             const extraLeagues = deleteLeagueBackup ? null : [target];
-            recordAndSave(
+            const syncPromise = recordAndSave(
               'LEAGUE_DELETE',
-              'Smazána liga ' + target.name + (deleteLeagueBackup ? ' i její záloha' : '; záloha ligy byla zachována'),
-              target.name,
+              'Smazána liga ' + targetName + (deleteLeagueBackup ? ' i její záloha' : '; záloha ligy byla zachována'),
+              targetName,
               null,
               extraLeagues
             );
             deleteLeagueBackup = false;
-            toast('Liga ' + target.name + ' smazána.');
             render();
+            syncPromise.then(function (result) {
+              if (!result.localSaved) {
+                toast('Smazání se nepodařilo uložit do místního úložiště.', 'err');
+              } else if (getDriveUrl() && !result.driveSaved) {
+                toast('Liga byla odebrána místně, ale aktualizaci Google Disku se nepodařilo potvrdit.', 'err');
+              } else if (!getDriveUrl()) {
+                toast('Liga byla odebrána místně; Google Disk není nastaven.', 'info');
+              } else {
+                toast('Liga ' + targetName + ' smazána a změna synchronizována.');
+              }
+            });
           }
           return;
         }
@@ -4093,7 +4060,8 @@
         }
         if (act === 'force-push-drive') {
           if (!getDriveUrl()) { toast('Nejdřív zadej a ulož Web App URL.', 'err'); return; }
-          saveAllToDrive('MANUAL_BACKUP', state.session.user).then(function (ok) {
+          saveAllToDrive('MANUAL_BACKUP', state.session.user).then(function (result) {
+            const ok = result.localSaved && result.driveSaved;
             toast(ok ? 'Vše uloženo na Google Disk.' : 'Uložení na Disk se nezdařilo.', ok ? 'ok' : 'err');
           });
           return;
