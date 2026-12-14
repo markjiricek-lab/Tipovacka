@@ -16,6 +16,42 @@
   <link rel="icon" type="image/png" sizes="512x512" href="./icon-512.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
   <title>Tipovačka</title>
+  <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
+  <script>
+    window.OneSignalDeferred = window.OneSignalDeferred || [];
+    window.tipovackaOneSignal = null;
+    window.tipovackaOneSignalReady = false;
+    window.tipovackaOneSignalError = false;
+    window.OneSignalDeferred.push(async function (OneSignal) {
+      const path = window.location.pathname;
+      const lastSegment = path.substring(path.lastIndexOf('/') + 1);
+      const basePath = path.endsWith('/')
+        ? path
+        : lastSegment.indexOf('.') === -1
+          ? path + '/'
+          : path.substring(0, path.lastIndexOf('/') + 1);
+      const workerPath = (basePath + 'OneSignalSDKWorker.js').replace(/^\/+/, '');
+
+      try {
+        await OneSignal.init({
+          appId: "fe84fc39-5625-403b-bdb7-e5898592fd68",
+          safari_web_id: "web.onesignal.auto.1afb9025-a2b0-4a54-8c00-23b218b2b39b",
+          notifyButton: { enable: false },
+          serviceWorkerPath: workerPath,
+          serviceWorkerParam: { scope: basePath + 'push/onesignal/' }
+        });
+        window.tipovackaOneSignal = OneSignal;
+        window.tipovackaOneSignalReady = true;
+        OneSignal.User.PushSubscription.addEventListener('change', function () {
+          window.dispatchEvent(new Event('tipovacka-onesignal-update'));
+        });
+      } catch (error) {
+        window.tipovackaOneSignalError = true;
+        console.error('Inicializace OneSignal selhala:', error);
+      }
+      window.dispatchEvent(new Event('tipovacka-onesignal-ready'));
+    });
+  </script>
   <style>
     :root {
       color-scheme: dark;
@@ -120,6 +156,22 @@
       white-space: nowrap;
     }
     .pill-btn:hover { border-color: var(--border-2); background: var(--bg-3); }
+    .push-notification-btn {
+      background: rgba(255, 255, 255, 0.075);
+      border-color: rgba(255, 255, 255, 0.16);
+      -webkit-backdrop-filter: blur(18px) saturate(170%);
+      backdrop-filter: blur(18px) saturate(170%);
+    }
+    .push-notification-btn[data-state="on"] { color: #86efac; }
+    .push-notification-btn[data-state="blocked"],
+    .push-notification-btn[data-state="unavailable"] { color: #fca5a5; }
+    .push-ios-hint {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 0 18px 12px;
+      color: var(--muted);
+      font-size: 12px;
+    }
     .sync-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--dim); flex-shrink: 0; }
     .sync-dot.ok { background: var(--green); box-shadow: 0 0 8px var(--green); }
     .sync-dot.saving { background: var(--gold); box-shadow: 0 0 8px var(--gold); }
@@ -829,6 +881,9 @@
 
     @media (max-width: 640px) {
       .header-in { padding: 12px 16px; }
+      .hdr-right { gap: 5px; }
+      .push-notification-btn { font-size: 11px; padding: 6px 8px; }
+      .push-ios-hint { padding: 0 16px 10px; }
       .main { padding: 16px 14px calc(96px + env(safe-area-inset-bottom, 0px)); }
       .card { padding: 16px; }
       .toast-host { bottom: calc(84px + env(safe-area-inset-bottom, 0px)); right: 12px; left: 12px; max-width: none; }
@@ -895,6 +950,7 @@
         copy: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>',
         download: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>',
         chart: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>',
+        bell: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg>',
         chevUp: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"/></svg>',
         chevDown: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>',
         clock: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>'
@@ -2347,6 +2403,67 @@
       // ======================================================================
       // 5. VIEWS (AUTH, HEADER, HUB & TABS)
       // ======================================================================
+      function getPushNotificationState() {
+        if (!window.isSecureContext || !('Notification' in window) || !('serviceWorker' in navigator)) {
+          return 'unavailable';
+        }
+        if (Notification.permission === 'denied') return 'blocked';
+        if (!window.tipovackaOneSignalReady || !window.tipovackaOneSignal) {
+          return window.tipovackaOneSignalError ? 'unavailable' : 'loading';
+        }
+        const pushSubscription = window.tipovackaOneSignal.User.PushSubscription;
+        return pushSubscription && pushSubscription.optedIn ? 'on' : 'off';
+      }
+
+      function getPushNotificationLabel(status) {
+        const labels = {
+          on: 'zapnuto',
+          off: 'vypnuto',
+          blocked: 'blokováno',
+          unavailable: 'nedostupné',
+          loading: 'načítám'
+        };
+        return labels[status] || labels.loading;
+      }
+
+      function updatePushNotificationControl() {
+        const button = document.getElementById('pushNotificationsButton');
+        const label = document.getElementById('pushNotificationLabel');
+        if (!button || !label) return;
+        const status = getPushNotificationState();
+        button.dataset.state = status;
+        button.setAttribute('aria-pressed', status === 'on' ? 'true' : 'false');
+        label.textContent = 'Oznámení: ' + getPushNotificationLabel(status);
+      }
+
+      function syncOneSignalIdentity(externalId) {
+        if (!window.OneSignalDeferred) {
+          console.error('Fronta OneSignal není dostupná.');
+          return;
+        }
+        window.OneSignalDeferred.push(async function (OneSignal) {
+          try {
+            if (externalId) await OneSignal.login(String(externalId));
+            else await OneSignal.logout();
+          } catch (error) {
+            console.error('Synchronizace identity OneSignal selhala:', error);
+          }
+          updatePushNotificationControl();
+        });
+      }
+
+      function isIosHomeScreenApp() {
+        return isIOS && (
+          navigator.standalone === true ||
+          Boolean(window.matchMedia && window.matchMedia('(display-mode: standalone)').matches)
+        );
+      }
+
+      function renderIosPushHint() {
+        if (!isIOS || isIosHomeScreenApp()) return '';
+        return '<div class="push-ios-hint">Na iPhonu fungují oznámení jen po přidání Tipovačky na plochu. V Safari zvol Sdílet → Přidat na plochu a otevři aplikaci odtud.</div>';
+      }
+
       function showAuthError(msg) {
         const box = document.getElementById('authErrorBox');
         if (box) {
@@ -2410,6 +2527,7 @@
               '<div id="authErrorBox" class="auth-err" style="display:none"></div>' +
               '<div class="auth-sync"><span id="authSyncDot" class="sync-dot ' + dotCls + '"></span><span id="authSyncLabel">' + esc(syncLbl) + '</span></div>' +
             '</div>' +
+            renderIosPushHint() +
           '</div>'
         );
       }
@@ -2449,11 +2567,15 @@
                   '<span id="driveSyncDot" class="sync-dot ' + dotCls + '"></span>' +
                   '<span id="driveSyncLabel">' + esc(syncLbl) + '</span>' +
                 '</button>' +
+                '<button type="button" id="pushNotificationsButton" class="pill pill-btn push-notification-btn" data-action="push-notifications" data-state="' + getPushNotificationState() + '" aria-pressed="' + (getPushNotificationState() === 'on' ? 'true' : 'false') + '">' +
+                  ICONS.bell + '<span id="pushNotificationLabel">Oznámení: ' + getPushNotificationLabel(getPushNotificationState()) + '</span>' +
+                '</button>' +
                 (inLeague ? '<button type="button" class="pill pill-btn" data-action="go-hub">Moje ligy' + (state.leagues.length > 1 ? ' (' + state.leagues.length + ')' : '') + '</button>' : '') +
                 '<button type="button" class="pill pill-btn" data-action="open-account">' + ICONS.user + ' ' + esc(state.session.user) + '</button>' +
                 '<button type="button" class="pill pill-btn" data-action="logout" title="Odhlásit">' + ICONS.logout + '</button>' +
               '</div>' +
             '</div>' +
+            renderIosPushHint() +
             (inLeague ? (
               '<nav class="nav"><div class="nav-in">' +
                 tabs.map(function (t) {
@@ -3371,6 +3493,7 @@
             state.session.user = user.name;
             state.session.leagueId = null;
             state.session.tab = 'overview';
+            syncOneSignalIdentity(user.name);
             const rememberEl = document.getElementById('rememberDevice');
             if (!saveAuthenticatedUser(user.name, rememberEl ? rememberEl.checked : rememberThisDevice)) {
               toast('Přihlášení proběhlo, ale zapamatování zařízení se nepodařilo uložit.', 'err');
@@ -3437,6 +3560,7 @@
             state.session.user = nameInput;
             state.session.leagueId = null;
             state.session.tab = 'overview';
+            syncOneSignalIdentity(nameInput);
             if (!saveAuthenticatedUser(nameInput, rememberThisDevice)) {
               toast('Účet byl vytvořen, ale zapamatování zařízení se nepodařilo uložit.', 'err');
             }
@@ -3512,6 +3636,7 @@
         }
         if (act === 'logout') {
           const who = state.session.user;
+          syncOneSignalIdentity(null);
           recordAndSave('LOGOUT', 'Odhlášení', '-', who);
           clearSavedUser();
           state.session.user = null;
@@ -3519,6 +3644,49 @@
           activeModal = null;
           saveLocalOnly();
           render();
+          return;
+        }
+        if (act === 'push-notifications') {
+          if (isIOS && !isIosHomeScreenApp()) {
+            toast('Na iPhonu nejdřív přidej Tipovačku na plochu a otevři ji odtud.', 'info');
+            return;
+          }
+          const OneSignal = window.tipovackaOneSignal;
+          if (!window.tipovackaOneSignalReady || !OneSignal) {
+            toast('Oznámení se zatím nepodařilo načíst.', 'err');
+            return;
+          }
+          if (!window.isSecureContext || !('Notification' in window) || !('serviceWorker' in navigator)) {
+            toast('Tento prohlížeč push oznámení nepodporuje.', 'err');
+            return;
+          }
+          if (Notification.permission === 'denied') {
+            updatePushNotificationControl();
+            toast('Oznámení jsou v nastavení prohlížeče blokována.', 'info');
+            return;
+          }
+
+          let permissionAction;
+          try {
+            if (Notification.permission !== 'granted') {
+              permissionAction = OneSignal.Notifications.requestPermission();
+            } else if (OneSignal.User.PushSubscription.optedIn) {
+              permissionAction = OneSignal.User.PushSubscription.optOut();
+            } else {
+              permissionAction = OneSignal.User.PushSubscription.optIn();
+            }
+          } catch (error) {
+            console.error('Změna nastavení oznámení selhala:', error);
+            toast('Nastavení oznámení se nepodařilo změnit.', 'err');
+            return;
+          }
+          Promise.resolve(permissionAction).then(function () {
+            updatePushNotificationControl();
+          }).catch(function (error) {
+            console.error('Změna nastavení oznámení selhala:', error);
+            updatePushNotificationControl();
+            toast('Nastavení oznámení se nepodařilo změnit.', 'err');
+          });
           return;
         }
         if (act === 'sync-now') {
@@ -4179,6 +4347,14 @@
           loadFromDrive(true, false);
         }
       }
+
+      window.addEventListener('tipovacka-onesignal-ready', function () {
+        updatePushNotificationControl();
+        if (window.tipovackaOneSignalReady && state.session.user) {
+          syncOneSignalIdentity(state.session.user);
+        }
+      });
+      window.addEventListener('tipovacka-onesignal-update', updatePushNotificationControl);
 
       if (document.readyState === 'loading') {
         document.addEventListener('DOMContentLoaded', initApp);

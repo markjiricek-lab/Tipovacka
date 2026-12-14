@@ -35,7 +35,8 @@ self.addEventListener('fetch', function (event) {
   const request = event.request;
   const url = new URL(request.url);
 
-  if (request.method !== 'GET' || url.origin !== self.location.origin || isGoogleExcluded(url.hostname)) {
+  if (request.method !== 'GET' || url.origin !== self.location.origin ||
+      isGoogleExcluded(url.hostname) || /\/OneSignalSDKWorker\.js$/i.test(url.pathname)) {
     return;
   }
 
