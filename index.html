@@ -371,6 +371,33 @@
       color: var(--muted);
     }
     .seg-btn.active { background: var(--bg-3); color: var(--text); }
+    .championship-seg {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 4px;
+      padding: 4px;
+      margin-bottom: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 14px;
+      background: rgba(0, 0, 0, 0.24);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+      -webkit-backdrop-filter: blur(18px) saturate(160%);
+      backdrop-filter: blur(18px) saturate(160%);
+    }
+    .championship-seg-btn {
+      min-width: 0;
+      padding: 10px 8px;
+      border-radius: 10px;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+    .championship-seg-btn.active {
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.13);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 2px 8px rgba(0, 0, 0, 0.2);
+    }
     .auth-err {
       margin-top: 10px;
       padding: 9px 11px;
@@ -802,6 +829,12 @@
     .nav-tab.active svg { color: #FF3B30; }
     .nav-tab:active { transform: scale(0.95); }
     .main { padding: 22px 18px calc(96px + env(safe-area-inset-bottom)); }
+    @media (max-width: 430px) {
+      .nav { left: 8px; right: 8px; }
+      .nav-in { gap: 2px; padding: 4px; }
+      .nav-tab { min-height: 60px; padding: 6px 2px; gap: 3px; font-size: 9px; }
+      .nav-label { font-size: 9px; letter-spacing: -0.2px; }
+    }
 
     .delete-confirm {
       width: 100%;
@@ -965,6 +998,18 @@
         '#ef4444', '#f59e0b', '#22c55e', '#3b82f6', '#a855f7', '#ec4899',
         '#14b8a6', '#eab308', '#6366f1', '#f97316', '#06b6d4', '#84cc16',
         '#e879f9', '#fb7185'
+      ];
+
+      const DEFAULT_CONSTRUCTORS_ORDER_2026 = [
+        'Mercedes', 'Ferrari', 'Red Bull', 'McLaren', 'RB', 'Alpine',
+        'Haas', 'Audi', 'Williams', 'Aston Martin', 'Cadillac'
+      ];
+      const DEFAULT_DRIVERS_ORDER_2026 = [
+        'Antonelli', 'Verstappen', 'Russell', 'Norris', 'Hamilton', 'Leclerc',
+        'Piastri', 'Hadjar', 'Lawson', 'Gasly', 'Lindblad', 'Colapinto',
+        'Bearman', 'Bortoleto', 'Hülkenberg', 'Sainz', 'Ocon', 'Alonso',
+        'Albon', 'Cunoda (Tsunoda)', 'Hirakawa', 'Stroll', 'Bottas', 'Pérez',
+        'Câmara'
       ];
 
       // ======================================================================
@@ -1431,6 +1476,7 @@
       let deleteLeagueBackup = false;
       let expandedHofYears = {};
       let hofChartStep = {};
+      let championshipView = 'drivers';
       let externalHallOfFame = null;
       let hallOfFameLoadError = null;
       const standingsCache = new WeakMap();
@@ -1640,7 +1686,10 @@
 
       function getTeamColor(league, teamName) {
         if (!teamName || !league) return '#64748b';
-        const t = (league.teams || []).find(function (x) { return x.name === teamName; });
+        const normalizedName = normalizeConstructorName(teamName);
+        const t = (league.teams || []).find(function (x) {
+          return normalizeConstructorName(x.name) === normalizedName;
+        });
         return (t && t.color) || '#64748b';
       }
 
@@ -1669,6 +1718,221 @@
             '<span>' + esc(teamName) + '</span>' +
           '</span>'
         );
+      }
+
+      function normalizeChampionshipName(value) {
+        return String(value || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().toLowerCase();
+      }
+
+      function normalizeConstructorName(teamName) {
+        const normalized = normalizeChampionshipName(teamName);
+        if (normalized === 'racing bulls') return 'rb';
+        if (normalized === 'red bull racing') return 'red bull';
+        return normalized;
+      }
+
+      function getLeagueTeamName(league, teamName) {
+        const normalizedName = normalizeConstructorName(teamName);
+        const team = (league.teams || []).find(function (item) {
+          return normalizeConstructorName(item.name) === normalizedName;
+        });
+        return team ? team.name : (teamName || 'Ostatní');
+      }
+
+      function getConstructorOrderIndex(teamName) {
+        const normalized = normalizeConstructorName(teamName);
+        return DEFAULT_CONSTRUCTORS_ORDER_2026.findIndex(function (name) {
+          return normalizeConstructorName(name) === normalized;
+        });
+      }
+
+      function getDefaultDriverOrderIndex(driverName) {
+        const normalizedName = normalizeChampionshipName(driverName);
+        const surname = normalizedName.split(/\s+/).pop() || normalizedName;
+        return DEFAULT_DRIVERS_ORDER_2026.findIndex(function (entry) {
+          const candidates = entry.split(/\s*\(|\)\s*/).filter(Boolean);
+          return candidates.some(function (candidate) {
+            const normalizedCandidate = normalizeChampionshipName(candidate);
+            return surname === normalizedCandidate || normalizedName.endsWith(' ' + normalizedCandidate);
+          });
+        });
+      }
+
+      function hasRecordedChampionshipResult(league, race) {
+        if (!race || !race.results) return false;
+        const results = race.results;
+        const hasRaceOrder = Array.isArray(results.top) && results.top.some(function (name) {
+          return name != null && String(name).trim() !== '';
+        });
+        const hasSprintWinner = race.isSprint &&
+          results.sprintWinner != null && String(results.sprintWinner).trim() !== '';
+        return hasRaceOrder || hasSprintWinner;
+      }
+
+      function compareChampionshipResults(a, b) {
+        if (b.total !== a.total) return b.total - a.total;
+        const places = Math.max(a.places.length, b.places.length);
+        for (let i = 0; i < places; i++) {
+          const placeDiff = (b.places[i] || 0) - (a.places[i] || 0);
+          if (placeDiff) return placeDiff;
+        }
+        return 0;
+      }
+
+      function sameChampionshipResult(a, b) {
+        return compareChampionshipResults(a, b) === 0;
+      }
+
+      function computeRealChampionship(league) {
+        const drivers = {};
+        const teams = {};
+        const races = (league.races || []).filter(function (race) {
+          return hasRecordedChampionshipResult(league, race);
+        });
+        const pointValues = [25, 18, 15, 12, 10, 8, 6, 4, 2, 1];
+        const sprintPointValues = [8, 7, 6, 5, 4, 3, 2, 1];
+
+        function createStats(name, team) {
+          return { name: name, team: team || 'Ostatní', total: 0, wins: 0, podiums: 0, places: [] };
+        }
+        function ensureDriver(name) {
+          if (!drivers[name]) {
+            const driver = getDriverObj(league, name);
+            drivers[name] = createStats(name, getLeagueTeamName(league, driver && driver.team));
+          }
+          const teamName = drivers[name].team;
+          if (!teams[teamName]) teams[teamName] = createStats(teamName, teamName);
+          return drivers[name];
+        }
+        (league.drivers || []).forEach(function (driver) {
+          ensureDriver(driver.name);
+        });
+        (league.teams || []).forEach(function (team) {
+          if (!teams[team.name]) teams[team.name] = createStats(team.name, team.name);
+        });
+
+        races.forEach(function (race) {
+          const results = race.results || {};
+          const order = Array.isArray(results.top) ? results.top : [];
+          order.forEach(function (driverName, index) {
+            if (driverName == null || String(driverName).trim() === '') return;
+            const stats = ensureDriver(String(driverName));
+            const teamStats = teams[stats.team];
+            stats.places[index] = (stats.places[index] || 0) + 1;
+            teamStats.places[index] = (teamStats.places[index] || 0) + 1;
+            if (index < pointValues.length) {
+              stats.total += pointValues[index];
+              teamStats.total += pointValues[index];
+            }
+            if (index === 0) {
+              stats.wins += 1;
+              teamStats.wins += 1;
+            }
+            if (index < 3) stats.podiums += 1;
+          });
+
+          if (race.isSprint && results.sprintWinner &&
+              String(results.sprintWinner).trim() !== '') {
+            const stats = ensureDriver(String(results.sprintWinner));
+            const teamStats = teams[stats.team];
+            stats.total += sprintPointValues[0];
+            teamStats.total += sprintPointValues[0];
+          }
+        });
+
+        const driverRows = Object.keys(drivers).map(function (name) { return drivers[name]; });
+        const teamRows = Object.keys(teams).map(function (name) { return teams[name]; });
+        const teamDefaultOrder = function (a, b) {
+          const aOrder = getConstructorOrderIndex(a.name);
+          const bOrder = getConstructorOrderIndex(b.name);
+          const aRank = aOrder < 0 ? DEFAULT_CONSTRUCTORS_ORDER_2026.length : aOrder;
+          const bRank = bOrder < 0 ? DEFAULT_CONSTRUCTORS_ORDER_2026.length : bOrder;
+          if (aRank !== bRank) return aRank - bRank;
+          return a.name.localeCompare(b.name, 'cs');
+        };
+        teamRows.sort(function (a, b) {
+          return compareChampionshipResults(a, b) || teamDefaultOrder(a, b);
+        });
+        driverRows.sort(function (a, b) {
+          if (!races.length) {
+            const aTeamIndex = teamRows.findIndex(function (team) { return team.name === a.team; });
+            const bTeamIndex = teamRows.findIndex(function (team) { return team.name === b.team; });
+            if (aTeamIndex !== bTeamIndex) return aTeamIndex - bTeamIndex;
+          }
+          const result = compareChampionshipResults(a, b);
+          if (result) return result;
+          const aOrder = getDefaultDriverOrderIndex(a.name);
+          const bOrder = getDefaultDriverOrderIndex(b.name);
+          const aRank = aOrder < 0 ? DEFAULT_DRIVERS_ORDER_2026.length : aOrder;
+          const bRank = bOrder < 0 ? DEFAULT_DRIVERS_ORDER_2026.length : bOrder;
+          if (aRank !== bRank) return aRank - bRank;
+          return a.name.localeCompare(b.name, 'cs');
+        });
+
+        function assignSharedRanks(rows) {
+          let rank = 0;
+          let previous = null;
+          rows.forEach(function (row, index) {
+            if (!races.length || !previous || !sameChampionshipResult(row, previous)) rank = index + 1;
+            row.rank = rank;
+            previous = row;
+          });
+        }
+        assignSharedRanks(driverRows);
+        assignSharedRanks(teamRows);
+        return { drivers: driverRows, teams: teamRows, races: races };
+      }
+
+      function getOrderedTeams(league, championship) {
+        const rows = championship.teams;
+        const teamNames = rows.map(function (row) { return row.name; });
+        const observed = (league.teams || []).map(function (team) { return team.name; });
+        observed.forEach(function (name) {
+          if (teamNames.indexOf(name) === -1) teamNames.push(name);
+        });
+        if (!championship.races.length) {
+          return teamNames.sort(function (a, b) {
+            const aOrder = getConstructorOrderIndex(a);
+            const bOrder = getConstructorOrderIndex(b);
+            const aRank = aOrder < 0 ? DEFAULT_CONSTRUCTORS_ORDER_2026.length : aOrder;
+            const bRank = bOrder < 0 ? DEFAULT_CONSTRUCTORS_ORDER_2026.length : bOrder;
+            return aRank !== bRank ? aRank - bRank : a.localeCompare(b, 'cs');
+          });
+        }
+        return rows.map(function (row) { return row.name; }).concat(teamNames.filter(function (name) {
+          return rows.every(function (row) { return row.name !== name; });
+        }));
+      }
+
+      function getOrderedDrivers(league, championship) {
+        const teamOrder = getOrderedTeams(league, championship);
+        const driverStats = {};
+        championship.drivers.forEach(function (row) { driverStats[row.name] = row; });
+        const drivers = (league.drivers || []).slice();
+        const originalOrder = new Map();
+        drivers.forEach(function (driver, index) { originalOrder.set(driver.name, index); });
+        return drivers.sort(function (a, b) {
+          const aTeam = teamOrder.indexOf(getLeagueTeamName(league, a.team));
+          const bTeam = teamOrder.indexOf(getLeagueTeamName(league, b.team));
+          const aTeamRank = aTeam < 0 ? teamOrder.length : aTeam;
+          const bTeamRank = bTeam < 0 ? teamOrder.length : bTeam;
+          if (aTeamRank !== bTeamRank) return aTeamRank - bTeamRank;
+          if (championship.races.length) {
+            const aStats = driverStats[a.name] || createEmptyChampionshipStats(a.name);
+            const bStats = driverStats[b.name] || createEmptyChampionshipStats(b.name);
+            if (aStats.total !== bStats.total) return bStats.total - aStats.total;
+          }
+          const aOrder = getDefaultDriverOrderIndex(a.name);
+          const bOrder = getDefaultDriverOrderIndex(b.name);
+          const aRank = aOrder < 0 ? DEFAULT_DRIVERS_ORDER_2026.length : aOrder;
+          const bRank = bOrder < 0 ? DEFAULT_DRIVERS_ORDER_2026.length : bOrder;
+          if (aRank !== bRank) return aRank - bRank;
+          return originalOrder.get(a.name) - originalOrder.get(b.name);
+        });
+      }
+
+      function createEmptyChampionshipStats(name) {
+        return { name: name, total: 0, places: [] };
       }
 
       function computeStandings(league) {
@@ -2675,9 +2939,10 @@
 
         const tabs = inLeague ? [
           ['overview', ICONS.trophy, 'Přehled'],
+          ['championship', ICONS.award, 'F1'],
           ['tip', ICONS.flag, 'Tipovat'],
-          ['compare', ICONS.grid, 'Tipy hráčů'],
-          ['hof', ICONS.award, 'Síň slávy'],
+          ['compare', ICONS.grid, 'Tipy'],
+          ['hof', ICONS.award, 'Síň'],
           ['rules', ICONS.book, 'Pravidla']
         ].concat(admin ? [['admin', ICONS.settings, 'Admin']] : []) : [];
 
@@ -2705,7 +2970,8 @@
             (inLeague ? (
               '<nav class="nav"><div class="nav-in">' +
                 tabs.map(function (t) {
-                  return '<button type="button" class="nav-tab' + (state.session.tab === t[0] ? ' active' : '') + '" data-action="nav-tab" data-val="' + t[0] + '">' + t[1] + '<span class="nav-label">' + t[2] + '</span></button>';
+                  const fullLabel = t[0] === 'championship' ? 'Šampionát' : t[0] === 'compare' ? 'Tipy hráčů' : t[0] === 'hof' ? 'Síň slávy' : t[2];
+                  return '<button type="button" class="nav-tab' + (state.session.tab === t[0] ? ' active' : '') + '" data-action="nav-tab" data-val="' + t[0] + '" aria-label="' + fullLabel + '" title="' + fullLabel + '">' + t[1] + '<span class="nav-label">' + t[2] + '</span></button>';
                 }).join('') +
               '</div></nav>'
             ) : '') +
@@ -2873,6 +3139,54 @@
             '</div>'
           ) : '')
         );
+      }
+
+      function renderChampionshipTab(league) {
+        const championship = computeRealChampionship(league);
+        const isDrivers = championshipView !== 'constructors';
+        const rows = isDrivers ? championship.drivers : championship.teams;
+        const leaderPoints = rows.length ? rows[0].total : 0;
+        const heading = isDrivers ? 'Pohár jezdců' : 'Pohár konstruktérů';
+        const bodyRows = rows.map(function (row) {
+          const gap = leaderPoints - row.total;
+          const nameCell = isDrivers
+            ? '<div style="display:flex;flex-direction:column;align-items:flex-start;gap:2px">' +
+                renderDriverBadge(league, row.name, false) +
+                '<span class="sm muted" style="padding-left:12px">' + esc(row.team) + '</span>' +
+              '</div>'
+            : renderTeamBadge(league, row.name);
+          return '<tr>' +
+            '<td><span class="pos-num ' + (row.rank === 1 ? 'pos-1' : row.rank === 2 ? 'pos-2' : row.rank === 3 ? 'pos-3' : '') + '">' + row.rank + '</span></td>' +
+            '<td style="font-weight:800">' + nameCell + '</td>' +
+            '<td>' + row.wins + '</td>' +
+            (isDrivers ? '<td>' + row.podiums + '</td>' : '') +
+            '<td style="font-weight:900">' + row.total + '</td>' +
+            '<td class="muted">' + (gap ? '−' + gap : '—') + '</td>' +
+          '</tr>';
+        }).join('');
+
+        return '<div class="card">' +
+          '<div class="card-head">' +
+            '<div><div class="card-title">' + ICONS.award + ' Reálný šampionát ' + esc(league.seasonYear || '') + '</div>' +
+              '<div class="sm muted mt1">Počítáno z oficiálních výsledků zapsaných v této lize.</div></div>' +
+          '</div>' +
+          '<div class="championship-seg" role="tablist" aria-label="Typ šampionátu">' +
+            '<button type="button" class="championship-seg-btn' + (isDrivers ? ' active' : '') + '" data-action="championship-mode" data-val="drivers" role="tab" aria-selected="' + isDrivers + '">Pohár jezdců</button>' +
+            '<button type="button" class="championship-seg-btn' + (!isDrivers ? ' active' : '') + '" data-action="championship-mode" data-val="constructors" role="tab" aria-selected="' + !isDrivers + '">Pohár konstruktérů</button>' +
+          '</div>' +
+          (!championship.races.length ? '<div class="sm muted mb2">Sezóna zatím nezačala; pořadí vychází z výchozího pořadí pro rok 2026.</div>' : '') +
+          '<div class="tbl-wrap"><table><thead><tr>' +
+            '<th>#</th><th>' + (isDrivers ? 'Jezdec' : 'Tým') + '</th><th>Výhry</th>' +
+            (isDrivers ? '<th>Pódia</th>' : '') +
+            '<th>Body</th><th>Ztráta</th>' +
+          '</tr></thead><tbody>' +
+            (bodyRows || '<tr><td colspan="' + (isDrivers ? 6 : 5) + '" class="muted" style="text-align:center">Zatím nejsou zapsané výsledky.</td></tr>') +
+          '</tbody></table></div>' +
+          (championship.races.length ? '<div class="sm muted mt2">Započítáno závodů: ' + championship.races.length + '</div>' : '') +
+          ((league.races || []).some(function (race) { return race.isSprint; })
+            ? '<div class="sm muted mt1">U sprintů je v této lize uložen pouze vítěz sprintu, proto lze započítat jen jeho 8 bodů.</div>'
+            : '') +
+        '</div>';
       }
 
       function renderTipTab(league) {
@@ -3295,12 +3609,12 @@
                 '<div class="grid-2 mb2">' +
                   '<div class="field" style="margin:0"><label>Číslo</label><input id="admDrvNum" /></div>' +
                   '<div class="field" style="margin:0"><label>Tým</label><select id="admDrvTeam">' +
-                    league.teams.map(function (t) { return '<option value="' + esc(t.name) + '">' + esc(t.name) + '</option>'; }).join('') +
+                    getOrderedTeams(league, computeRealChampionship(league)).map(function (name) { return '<option value="' + esc(name) + '">' + esc(name) + '</option>'; }).join('') +
                   '</select></div>' +
                 '</div>' +
                 '<button type="button" class="btn btn-primary btn-sm mb2" data-action="admin-add-driver">Přidat jezdce</button>' +
                 '<div class="tbl-wrap"><table><thead><tr><th>Jezdec</th><th>Tým</th><th></th></tr></thead><tbody>' +
-                  league.drivers.map(function (d) {
+                  getOrderedDrivers(league, computeRealChampionship(league)).map(function (d) {
                     return '<tr><td>' + renderDriverBadge(league, d.name, true) + '</td><td class="muted">' + esc(d.team) + '</td>' +
                       '<td><button type="button" class="btn btn-ghost btn-sm" data-action="admin-del-driver" data-val="' + esc(d.name) + '">' + ICONS.x + '</button></td></tr>';
                   }).join('') +
@@ -3314,7 +3628,8 @@
                 '</div>' +
                 '<button type="button" class="btn btn-primary btn-sm mb2" data-action="admin-add-team">Přidat tým</button>' +
                 '<div class="tbl-wrap"><table><thead><tr><th>Tým</th><th></th></tr></thead><tbody>' +
-                  league.teams.map(function (t) {
+                  getOrderedTeams(league, computeRealChampionship(league)).map(function (name) {
+                    const t = league.teams.find(function (team) { return team.name === name; }) || { name: name };
                     return '<tr><td>' + renderTeamBadge(league, t.name) + '</td>' +
                       '<td><button type="button" class="btn btn-ghost btn-sm" data-action="admin-del-team" data-val="' + esc(t.name) + '">' + ICONS.x + '</button></td></tr>';
                   }).join('') +
@@ -3405,6 +3720,7 @@
       function buildPickerListHtml(league) {
         const isTeam = activeModal.kind === 'team';
         const q = pickerSearch.trim().toLowerCase();
+        const championship = computeRealChampionship(league);
 
         let usedSet = {};
         if (!isTeam && activeModal.field === 'top') {
@@ -3418,7 +3734,10 @@
         }
 
         if (isTeam) {
-          const list = league.teams.filter(function (t) { return !q || t.name.toLowerCase().indexOf(q) !== -1; });
+          const orderedTeams = getOrderedTeams(league, championship);
+          const list = orderedTeams.map(function (name) {
+            return (league.teams || []).find(function (team) { return team.name === name; }) || { name: name };
+          }).filter(function (t) { return !q || t.name.toLowerCase().indexOf(q) !== -1; });
           return (
             '<div class="pick-grid">' +
               list.map(function (t) {
@@ -3429,13 +3748,14 @@
         }
 
         const groups = [];
-        const teamOrder = league.teams.map(function (t) { return t.name; });
+        const teamOrder = getOrderedTeams(league, championship);
         const byTeam = {};
-        league.drivers.forEach(function (d) {
+        getOrderedDrivers(league, championship).forEach(function (d) {
           if (q && d.name.toLowerCase().indexOf(q) === -1 && String(d.code || '').toLowerCase().indexOf(q) === -1 && String(d.team || '').toLowerCase().indexOf(q) === -1) return;
           const tn = d.team || 'Ostatní';
-          if (!byTeam[tn]) byTeam[tn] = [];
-          byTeam[tn].push(d);
+          const teamName = getLeagueTeamName(league, tn);
+          if (!byTeam[teamName]) byTeam[teamName] = [];
+          byTeam[teamName].push(d);
         });
         teamOrder.forEach(function (tn) {
           if (byTeam[tn] && byTeam[tn].length) {
@@ -3560,6 +3880,7 @@
         }
         let content = '';
         if (state.session.tab === 'tip') content = renderTipTab(league);
+        else if (state.session.tab === 'championship') content = renderChampionshipTab(league);
         else if (state.session.tab === 'compare') content = renderCompareTab(league);
         else if (state.session.tab === 'hof') content = renderHallOfFameTab(league);
         else if (state.session.tab === 'rules') content = renderRulesTab(league);
@@ -3925,6 +4246,11 @@
         if (act === 'nav-tab') {
           state.session.tab = val;
           saveLocalOnly();
+          render();
+          return;
+        }
+        if (act === 'championship-mode') {
+          championshipView = val === 'constructors' ? 'constructors' : 'drivers';
           render();
           return;
         }
