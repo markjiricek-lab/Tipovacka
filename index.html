@@ -1433,6 +1433,8 @@
       let hofChartStep = {};
       let externalHallOfFame = null;
       let hallOfFameLoadError = null;
+      const standingsCache = new WeakMap();
+      const hofChartDataCache = new WeakMap();
 
       function getDriveUrl() {
         const stored = safeGet(DRIVE_URL_KEY);
@@ -1670,6 +1672,9 @@
       }
 
       function computeStandings(league) {
+        const cached = standingsCache.get(league);
+        if (cached && cached.revision === localDataRevision) return cached.value;
+
         const evaluatedRaces = (league.races || []).filter(function (race) { return hasRaceResults(league, race); });
         const members = (league.members || []).slice();
         const stats = {};
@@ -1709,9 +1714,15 @@
             if (b.golds !== a.golds) return b.golds - a.golds;
             return a.name.localeCompare(b.name, 'cs');
           });
+          let rank = 0;
+          let previous = null;
           snap.forEach(function (item, rIdx) {
+            if (!previous || item.total !== previous.total || item.golds !== previous.golds) {
+              rank = rIdx + 1;
+            }
             stats[item.name].cumPoints.push(stats[item.name].total);
-            stats[item.name].ranks.push(rIdx + 1);
+            stats[item.name].ranks.push(rank);
+            previous = item;
           });
         });
 
@@ -1720,11 +1731,22 @@
           if (b.golds !== a.golds) return b.golds - a.golds;
           return a.name.localeCompare(b.name, 'cs');
         });
+        let rank = 0;
+        let previous = null;
+        rows.forEach(function (row, index) {
+          if (!previous || row.total !== previous.total || row.golds !== previous.golds) {
+            rank = index + 1;
+          }
+          row.rank = rank;
+          previous = row;
+        });
 
         const remainingRaces = (league.races || []).filter(function (r) { return !hasRaceResults(league, r); });
         const maxRemainingPts = remainingRaces.reduce(function (sum, r) { return sum + maxPointsForRace(league, r); }, 0);
 
-        return { rows: rows, evaluatedRaces: evaluatedRaces, remainingRaces: remainingRaces, maxRemainingPts: maxRemainingPts };
+        const result = { rows: rows, evaluatedRaces: evaluatedRaces, remainingRaces: remainingRaces, maxRemainingPts: maxRemainingPts };
+        standingsCache.set(league, { revision: localDataRevision, value: result });
+        return result;
       }
 
       // ======================================================================
@@ -2084,6 +2106,7 @@
               session: state.session,
               drive: { status: 'ok', lastSyncAt: new Date().toISOString(), error: null }
             });
+            localDataRevision += 1;
             state = merged;
             saveLocalOnly();
           } else if (json && json.empty === true) {
@@ -2273,7 +2296,9 @@
         const plotW = W - padL - padR;
         const plotH = H - padT - padB;
         const maxVal = isRank
-          ? Math.max(2, rows.length)
+          ? Math.max(2, rows.reduce(function (max, row) {
+            return Math.max(max, row.ranks.reduce(function (rank, value) { return Math.max(rank, value); }, 0));
+          }, 0))
           : Math.max(10, rows.reduce(function (m, r) { return Math.max(m, r.cumPoints[maxIdx] || 0); }, 0));
 
         function xPos(i) {
@@ -2286,7 +2311,7 @@
         }
 
         let gridLines = '';
-        const yTicks = isRank ? Math.min(rows.length, 6) : 5;
+        const yTicks = isRank ? Math.min(Math.max(1, maxVal - 1), 6) : 5;
         for (let t = 0; t <= yTicks; t++) {
           const val = isRank
             ? Math.round(1 + (t / Math.max(1, yTicks)) * (maxVal - 1))
@@ -2357,6 +2382,43 @@
         }
       }
 
+      function getHofChartRows(hofEntry) {
+        const cached = hofChartDataCache.get(hofEntry);
+        if (cached) return cached;
+
+        const standings = Array.isArray(hofEntry.standings) ? hofEntry.standings : [];
+        const rows = standings.map(function (standing, idx) {
+          return {
+            name: standing.name,
+            color: PLAYER_COLORS[idx % PLAYER_COLORS.length],
+            cumPoints: Array.isArray(standing.cumPoints) ? standing.cumPoints : [],
+            ranks: []
+          };
+        });
+        const rowsByName = Object.create(null);
+        rows.forEach(function (row) { rowsByName[row.name] = row; });
+
+        const raceCount = Array.isArray(hofEntry.races) ? hofEntry.races.length : 0;
+        for (let raceIndex = 0; raceIndex < raceCount; raceIndex++) {
+          const snapshot = rows.map(function (row) {
+            return { name: row.name, points: row.cumPoints[raceIndex] || 0 };
+          }).sort(function (a, b) {
+            if (b.points !== a.points) return b.points - a.points;
+            return a.name.localeCompare(b.name, 'cs');
+          });
+          let rank = 0;
+          let previousPoints = null;
+          snapshot.forEach(function (item, index) {
+            if (index === 0 || item.points !== previousPoints) rank = index + 1;
+            rowsByName[item.name].ranks.push(rank);
+            previousPoints = item.points;
+          });
+        }
+
+        hofChartDataCache.set(hofEntry, rows);
+        return rows;
+      }
+
       function buildHofChartInnerHtml(hofEntry, mode) {
         const races = Array.isArray(hofEntry.races) ? hofEntry.races : [];
         const standings = Array.isArray(hofEntry.standings) ? hofEntry.standings : [];
@@ -2371,29 +2433,7 @@
         if (step < 0 || step > maxIdx) step = maxIdx;
         hofChartStep[stepKey] = step;
 
-        const rows = standings.map(function (s, idx) {
-          return {
-            name: s.name,
-            color: PLAYER_COLORS[idx % PLAYER_COLORS.length],
-            cumPoints: Array.isArray(s.cumPoints) ? s.cumPoints : [],
-            golds: s.golds || 0,
-            ranks: []
-          };
-        });
-
-        for (let rIdx = 0; rIdx < races.length; rIdx++) {
-          const snap = rows.map(function (r) {
-            return { name: r.name, pts: r.cumPoints[rIdx] || 0, golds: r.golds };
-          }).sort(function (a, b) {
-            if (b.pts !== a.pts) return b.pts - a.pts;
-            if (b.golds !== a.golds) return b.golds - a.golds;
-            return a.name.localeCompare(b.name, 'cs');
-          });
-          snap.forEach(function (item, pos) {
-            const target = rows.find(function (x) { return x.name === item.name; });
-            if (target) target.ranks.push(pos + 1);
-          });
-        }
+        const rows = getHofChartRows(hofEntry);
 
         const isMobile = window.matchMedia && window.matchMedia('(max-width: 640px)').matches;
         const W = isMobile ? 320 : 760, H = isMobile ? 280 : 260;
@@ -2402,7 +2442,9 @@
         const plotW = W - padL - padR;
         const plotH = H - padT - padB;
         const maxVal = isRank
-          ? Math.max(2, rows.length)
+          ? Math.max(2, rows.reduce(function (max, row) {
+            return Math.max(max, row.ranks.reduce(function (rank, value) { return Math.max(rank, value); }, 0));
+          }, 0))
           : Math.max(10, rows.reduce(function (m, r) { return Math.max(m, r.cumPoints[maxIdx] || 0); }, 0));
 
         function xPos(i) {
@@ -2415,7 +2457,7 @@
         }
 
         let gridLines = '';
-        const yTicks = isRank ? Math.min(rows.length, 6) : 5;
+        const yTicks = isRank ? Math.min(Math.max(1, maxVal - 1), 6) : 5;
         for (let t = 0; t <= yTicks; t++) {
           const val = isRank
             ? Math.round(1 + (t / Math.max(1, yTicks)) * (maxVal - 1))
@@ -2728,6 +2770,7 @@
         const rows = st.rows;
         const evalRaces = st.evaluatedRaces;
         const leaderPts = rows.length ? rows[0].total : 0;
+        const tiedLeaders = rows.length > 1 && rows[1].total === rows[0].total && rows[1].golds === rows[0].golds;
         const nextRace = (league.races || []).find(function (r) { return !isRaceClosed(r); }) || (league.races || [])[league.races.length - 1];
 
         return (
@@ -2773,14 +2816,16 @@
                 let prospectBadge = '<span class="badge b-open">Ve hře</span>';
                 if (clinched) prospectBadge = '<span class="badge b-gold">Jistý mistr</span>';
                 else if (!canWin) prospectBadge = '<span class="badge b-locked">Bez šance</span>';
-                else if (idx === 0 && evalRaces.length > 0) prospectBadge = '<span class="badge b-gold">Lídr</span>';
+                else if (r.rank === 1 && evalRaces.length > 0) {
+                  prospectBadge = '<span class="badge b-gold">' + (tiedLeaders ? 'Dělené 1. místo' : 'Lídr') + '</span>';
+                }
 
                 return (
                   '<tr>' +
-                    '<td><span class="pos-num ' + (idx === 0 ? 'pos-1' : idx === 1 ? 'pos-2' : idx === 2 ? 'pos-3' : '') + '">' + (idx + 1) + '</span></td>' +
+                    '<td><span class="pos-num ' + (r.rank === 1 ? 'pos-1' : r.rank === 2 ? 'pos-2' : r.rank === 3 ? 'pos-3' : '') + '">' + r.rank + '</span></td>' +
                     '<td style="font-weight:800">' + esc(r.name) + (r.name === state.session.user ? ' <span class="badge b-classic">TY</span>' : '') + '</td>' +
                     '<td style="font-weight:900;font-size:15px">' + r.total + '</td>' +
-                    '<td class="muted">' + (idx === 0 ? '—' : ('-' + gap)) + '</td>' +
+                    '<td class="muted">' + (r.rank === 1 ? '—' : ('-' + gap)) + '</td>' +
                     '<td>' + (r.golds ? '<span class="badge b-gold">' + r.golds + '×</span>' : '<span class="muted">0</span>') + '</td>' +
                     '<td>' + prospectBadge + '</td>' +
                   '</tr>'
