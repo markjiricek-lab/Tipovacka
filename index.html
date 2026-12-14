@@ -559,11 +559,16 @@
       align-items: center;
       justify-content: center;
       padding: 14px;
+      padding: max(14px, env(safe-area-inset-top, 0px))
+        max(14px, env(safe-area-inset-right, 0px))
+        max(14px, env(safe-area-inset-bottom, 0px))
+        max(14px, env(safe-area-inset-left, 0px));
     }
     .modal-box {
       width: 100%;
       max-width: 520px;
       max-height: 86vh;
+      max-height: 86dvh;
       display: flex;
       flex-direction: column;
       background: var(--bg-2);
@@ -1224,7 +1229,8 @@
           drive: {
             status: 'idle',
             lastSyncAt: null,
-            error: null
+            error: null,
+            pendingChanges: false
           }
         };
       }
@@ -1288,6 +1294,7 @@
         const s = Object.assign({}, def, raw);
         s.session = Object.assign({}, def.session, raw.session || {});
         s.drive = Object.assign({}, def.drive, raw.drive || {});
+        s.drive.pendingChanges = Boolean(s.drive.pendingChanges);
         s.migrations = Object.assign({}, (raw.migrations && typeof raw.migrations === 'object') ? raw.migrations : {});
         if (s.users && !Array.isArray(s.users) && typeof s.users === 'object') {
           s.users = Object.keys(s.users).map(function (k) {
@@ -1398,6 +1405,8 @@
       })();
 
       const previousSessionUser = state.session.user;
+      let localDataRevision = 0;
+      let driveLoadRequestId = 0;
       const savedUserName = safeGet(AUTH_USER_KEY) || safeSessionGet(AUTH_USER_KEY);
       const savedUser = savedUserName && state.users.find(function (u) {
         return normalizeNameKey(u.name) === normalizeNameKey(savedUserName);
@@ -1549,14 +1558,14 @@
         if (race.isLocked) return true;
         if (!race.deadline) return false;
         const ts = Date.parse(race.deadline);
-        if (isNaN(ts)) return false;
+        if (!Number.isFinite(ts)) return true;
         return Date.now() >= ts;
       }
 
       function formatCountdown(deadlineStr) {
         if (!deadlineStr) return 'Bez uzávěrky';
         const ts = Date.parse(deadlineStr);
-        if (isNaN(ts)) return deadlineStr;
+        if (!Number.isFinite(ts)) return 'Neplatná uzávěrka';
         const diff = ts - Date.now();
         if (diff <= 0) return 'Uzavřeno';
         const sec = Math.floor(diff / 1000);
@@ -1729,19 +1738,6 @@
           .slice(0, 60);
       }
 
-      function hasAnyTipsInRace(league, race) {
-        const rTips = (league.tips && league.tips[race.id]) || {};
-        return Object.keys(rTips).some(function (m) {
-          const t = rTips[m];
-          return Boolean(
-            t && (
-              (Array.isArray(t.top) && t.top.some(Boolean)) ||
-              t.pole || t.fastestLap || t.pitStop || t.sprintPole || t.sprintWinner
-            )
-          );
-        });
-      }
-
       function buildLeagueBackupRows(league) {
         const cfg = (league.rules && league.rules.config) || {};
         const topN = cfg.topN || 10;
@@ -1853,9 +1849,27 @@
             backupLeagues.push(league);
           }
         });
+        const usedSheetNames = Object.create(null);
+        sheets.forEach(function (sheet) {
+          usedSheetNames[sheet.name.toLowerCase()] = true;
+        });
         backupLeagues.forEach(function (league) {
+          const baseName = sanitizeSheetName(league.name) || 'Liga';
+          let sheetName = baseName;
+          if (usedSheetNames[sheetName.toLowerCase()]) {
+            const idPart = String(league.id || 'liga').replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 20) || 'liga';
+            let suffix = ' (' + idPart + ')';
+            sheetName = baseName.slice(0, 60 - suffix.length) + suffix;
+            let duplicate = 2;
+            while (usedSheetNames[sheetName.toLowerCase()]) {
+              suffix = ' (' + idPart + '-' + duplicate + ')';
+              sheetName = baseName.slice(0, 60 - suffix.length) + suffix;
+              duplicate += 1;
+            }
+          }
+          usedSheetNames[sheetName.toLowerCase()] = true;
           sheets.push({
-            name: sanitizeSheetName(league.name),
+            name: sheetName,
             rows: buildLeagueBackupRows(league)
           });
         });
@@ -1863,38 +1877,46 @@
         return sheets;
       }
 
-      function updateDrivePillInPlace() {
-        const url = getDriveUrl();
-        let dotCls = 'sync-dot';
-        let label = 'Lokální režim';
-        if (url) {
-          if (state.drive.status === 'saving') {
-            dotCls = 'sync-dot saving';
-            label = 'Ukládám...';
-          } else if (state.drive.status === 'ok') {
-            dotCls = 'sync-dot ok';
-            label = state.drive.lastSyncAt
-              ? ('Google Disk OK (' + new Date(state.drive.lastSyncAt).toLocaleTimeString('cs-CZ') + ')')
-              : 'Google Disk připojen';
-          } else if (state.drive.status === 'err') {
-            dotCls = 'sync-dot err';
-            label = 'Chyba synchronizace';
-          } else {
-            dotCls = 'sync-dot';
-            label = 'Připojování...';
-          }
+      function getDriveStatusDisplay() {
+        if (!getDriveUrl()) return { dotClass: 'sync-dot', label: 'Lokální režim' };
+        if (state.drive.status === 'saving') return { dotClass: 'sync-dot saving', label: 'Ukládám...' };
+        if (state.drive.status === 'err') {
+          return {
+            dotClass: 'sync-dot err',
+            label: state.drive.pendingChanges ? 'Neuloženo – chyba synchronizace' : 'Chyba synchronizace'
+          };
         }
+        if (state.drive.status === 'unverified') {
+          return {
+            dotClass: 'sync-dot saving',
+            label: state.drive.pendingChanges ? 'Čeká potvrzení uložení' : 'Uložení Diskem neověřeno'
+          };
+        }
+        if (state.drive.pendingChanges) return { dotClass: 'sync-dot saving', label: 'Čeká synchronizace' };
+        if (state.drive.status === 'ok') {
+          return {
+            dotClass: 'sync-dot ok',
+            label: state.drive.lastSyncAt
+              ? ('Google Disk OK (' + new Date(state.drive.lastSyncAt).toLocaleTimeString('cs-CZ') + ')')
+              : 'Google Disk připojen'
+          };
+        }
+        return { dotClass: 'sync-dot', label: 'Připojování...' };
+      }
+
+      function updateDrivePillInPlace() {
+        const display = getDriveStatusDisplay();
         const dot = document.getElementById('driveSyncDot');
         const lbl = document.getElementById('driveSyncLabel');
         if (dot && lbl) {
-          dot.className = dotCls;
-          lbl.textContent = label;
+          dot.className = display.dotClass;
+          lbl.textContent = display.label;
         }
         const aDot = document.getElementById('authSyncDot');
         const aLbl = document.getElementById('authSyncLabel');
         if (aDot && aLbl) {
-          aDot.className = dotCls;
-          aLbl.textContent = label;
+          aDot.className = display.dotClass;
+          aLbl.textContent = display.label;
         }
       }
 
@@ -1902,18 +1924,28 @@
 
       function saveAllToDrive(eventAction, actorOverride, extraLeagues) {
         const url = getDriveUrl();
+        state.drive.pendingChanges = true;
         const localSaved = saveLocalOnly();
+        updateDrivePillInPlace();
         if (!url) return Promise.resolve({ localSaved: localSaved, driveSaved: false });
 
         saveQueue = saveQueue.then(function () {
           return performDrivePush(url, eventAction, actorOverride, extraLeagues);
-        }).catch(function () { return false; });
+        }).catch(function (error) {
+          state.drive.status = 'err';
+          state.drive.error = String(error);
+          console.error('Synchronizace s Google Diskem selhala:', error);
+          saveLocalOnly();
+          updateDrivePillInPlace();
+          return false;
+        });
         return saveQueue.then(function (driveSaved) {
           return { localSaved: localSaved, driveSaved: driveSaved };
         });
       }
 
       async function performDrivePush(url, eventAction, actorOverride, extraLeagues) {
+        const revisionAtStart = localDataRevision;
         state.drive.status = 'saving';
         updateDrivePillInPlace();
 
@@ -1936,31 +1968,61 @@
         };
 
         let ok = false;
+        let unverified = false;
+        let pushTimer = null;
+        const pushController = typeof AbortController !== 'undefined' ? new AbortController() : null;
         try {
+          if (pushController) {
+            pushTimer = setTimeout(function () { pushController.abort(); }, 15000);
+          }
           const resp = await fetch(url, {
             method: 'POST',
             headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-            body: JSON.stringify(bodyObj)
+            body: JSON.stringify(bodyObj),
+            signal: pushController ? pushController.signal : undefined
           });
           if (resp.ok) {
-            const json = await resp.json().catch(function () { return { ok: true }; });
-            ok = Boolean(json && json.ok !== false);
+            try {
+              const json = await resp.json();
+              ok = Boolean(json && json.ok === true);
+            } catch (error) {
+              unverified = true;
+            }
           }
+          if (pushTimer) clearTimeout(pushTimer);
         } catch (err) {
-          try {
-            await fetch(url, {
-              method: 'POST',
-              mode: 'no-cors',
-              headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-              body: JSON.stringify(bodyObj)
-            });
-            ok = true;
-          } catch (e2) {
-            ok = false;
+          if (pushTimer) clearTimeout(pushTimer);
+          if (err && err.name === 'AbortError') {
+            unverified = true;
+          } else {
+            let fallbackTimer = null;
+            const fallbackController = typeof AbortController !== 'undefined' ? new AbortController() : null;
+            try {
+              if (fallbackController) {
+                fallbackTimer = setTimeout(function () { fallbackController.abort(); }, 15000);
+              }
+              await fetch(url, {
+                method: 'POST',
+                mode: 'no-cors',
+                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                body: JSON.stringify(bodyObj),
+                signal: fallbackController ? fallbackController.signal : undefined
+              });
+              unverified = true;
+            } catch (e2) {
+              if (e2 && e2.name === 'AbortError') unverified = true;
+              else ok = false;
+            } finally {
+              if (fallbackTimer) clearTimeout(fallbackTimer);
+            }
           }
         }
 
-        state.drive.status = ok ? 'ok' : 'err';
+        state.drive.status = ok ? 'ok' : unverified ? 'unverified' : 'err';
+        state.drive.pendingChanges = !ok || localDataRevision !== revisionAtStart;
+        state.drive.error = ok ? null : unverified
+          ? 'Google Disk nevrátil potvrzení o uložení.'
+          : 'Uložení na Google Disk se nepodařilo.';
         if (ok) state.drive.lastSyncAt = new Date().toISOString();
         saveLocalOnly();
         updateDrivePillInPlace();
@@ -1970,6 +2032,12 @@
       async function loadFromDrive(silent, skipRender) {
         const url = getDriveUrl();
         if (!url) return false;
+        if (state.drive.pendingChanges) {
+          if (!silent) toast('Místní změny čekají na synchronizaci; opakuj uložení z horní lišty.', 'info');
+          return false;
+        }
+        const requestId = ++driveLoadRequestId;
+        const revisionAtStart = localDataRevision;
         let timer = null;
         try {
           const sep = url.indexOf('?') === -1 ? '?' : '&';
@@ -1982,10 +2050,16 @@
             redirect: 'follow',
             signal: ctrl ? ctrl.signal : undefined
           });
-          if (timer) clearTimeout(timer);
           if (!resp.ok) throw new Error('HTTP ' + resp.status);
           const json = await resp.json();
+          if (timer) clearTimeout(timer);
           if (json && json.ok === false) throw new Error(json.error || 'Chyba skriptu');
+          if (requestId !== driveLoadRequestId || revisionAtStart !== localDataRevision) {
+            if (!silent && revisionAtStart !== localDataRevision) {
+              toast('Načtení z Disku bylo přeskočeno, protože mezitím vznikly místní změny.', 'info');
+            }
+            return false;
+          }
 
           const remote = json && (json.state || json.data || ((Array.isArray(json.users) || Array.isArray(json.leagues)) ? json : null));
           let needsMigrationPush = false;
@@ -2015,10 +2089,12 @@
           } else if (json && json.empty === true) {
             state.drive.status = 'ok';
             state.drive.lastSyncAt = new Date().toISOString();
+            state.drive.error = null;
             needsMigrationPush = true;
           } else {
             state.drive.status = 'ok';
             state.drive.lastSyncAt = new Date().toISOString();
+            state.drive.error = null;
           }
 
           if (needsMigrationPush) {
@@ -2040,6 +2116,7 @@
           return true;
         } catch (err) {
           if (timer) clearTimeout(timer);
+          if (requestId !== driveLoadRequestId) return false;
           state.drive.status = 'err';
           state.drive.error = String(err);
           updateDrivePillInPlace();
@@ -2050,6 +2127,7 @@
 
       function recordAndSave(action, detail, leagueName, actorOverride, extraLeagues) {
         const actor = actorOverride || state.session.user || 'Návštěvník';
+        localDataRevision += 1;
         state.updatedAt = new Date().toISOString();
         state.activityLog.unshift({
           id: 'log_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
@@ -2060,7 +2138,17 @@
           detail: detail || ''
         });
         if (state.activityLog.length > 300) state.activityLog = state.activityLog.slice(0, 300);
-        return saveAllToDrive(action, actor, extraLeagues);
+        return saveAllToDrive(action, actor, extraLeagues).then(function (result) {
+          if (!result.localSaved) {
+            toast('Změnu se nepodařilo uložit do místního úložiště.', 'err');
+          } else if (getDriveUrl() && !result.driveSaved) {
+            const message = state.drive.status === 'unverified'
+              ? 'Změna je uložená místně, Google Disk ji ale nepotvrdil.'
+              : 'Změna je uložená místně, synchronizace s Google Diskem selhala.';
+            toast(message, 'err');
+          }
+          return result;
+        });
       }
 
       function getAppsScriptCode() {
@@ -2484,15 +2572,9 @@
 
       function renderAuth() {
         const isReg = state.session.authTab === 'register';
-        const url = getDriveUrl();
-        const dotCls = !url ? '' : state.drive.status === 'ok' ? 'ok' : state.drive.status === 'saving' ? 'saving' : state.drive.status === 'err' ? 'err' : '';
-        const syncLbl = !url
-          ? 'Lokální režim'
-          : state.drive.status === 'ok'
-            ? 'Google Disk připojen'
-            : state.drive.status === 'err'
-              ? 'Chyba synchronizace'
-              : 'Připojování...';
+        const driveDisplay = getDriveStatusDisplay();
+        const dotCls = driveDisplay.dotClass.replace('sync-dot', '').trim();
+        const syncLbl = driveDisplay.label;
 
         return (
           '<div class="auth-wrap">' +
@@ -2535,17 +2617,9 @@
       function renderHeader(inLeague) {
         const league = inLeague ? getLeague() : null;
         const admin = inLeague && isLeagueAdmin(league);
-        const url = getDriveUrl();
-        const dotCls = !url ? '' : state.drive.status === 'ok' ? 'ok' : state.drive.status === 'saving' ? 'saving' : state.drive.status === 'err' ? 'err' : '';
-        const syncLbl = !url
-          ? 'Lokální režim'
-          : state.drive.status === 'saving'
-            ? 'Ukládám...'
-            : state.drive.status === 'ok'
-              ? (state.drive.lastSyncAt ? 'Google Disk OK (' + new Date(state.drive.lastSyncAt).toLocaleTimeString('cs-CZ') + ')' : 'Google Disk připojen')
-              : state.drive.status === 'err'
-                ? 'Chyba synchronizace'
-                : 'Připojování...';
+        const driveDisplay = getDriveStatusDisplay();
+        const dotCls = driveDisplay.dotClass.replace('sync-dot', '').trim();
+        const syncLbl = driveDisplay.label;
 
         const tabs = inLeague ? [
           ['overview', ICONS.trophy, 'Přehled'],
@@ -2686,9 +2760,16 @@
             '</tr></thead><tbody>' +
               rows.map(function (r, idx) {
                 const gap = leaderPts - r.total;
-                const canWin = r.total + st.maxRemainingPts >= leaderPts;
-                const secondPts = rows[1] ? rows[1].total : 0;
-                const clinched = idx === 0 && evalRaces.length > 0 && (r.total > secondPts + st.maxRemainingPts);
+                const maxPossiblePoints = r.total + st.maxRemainingPts;
+                const maxPossibleGolds = r.golds + st.remainingRaces.length;
+                const canWin = maxPossiblePoints > leaderPts ||
+                  (maxPossiblePoints === leaderPts && maxPossibleGolds >= (rows[0] ? rows[0].golds : 0));
+                const second = rows[1] || { total: 0, golds: 0 };
+                const secondMaxPoints = second.total + st.maxRemainingPts;
+                const secondMaxGolds = second.golds + st.remainingRaces.length;
+                const clinched = idx === 0 && evalRaces.length > 0 &&
+                  (r.total > secondMaxPoints ||
+                    (r.total === secondMaxPoints && r.golds > secondMaxGolds));
                 let prospectBadge = '<span class="badge b-open">Ve hře</span>';
                 if (clinched) prospectBadge = '<span class="badge b-gold">Jistý mistr</span>';
                 else if (!canWin) prospectBadge = '<span class="badge b-locked">Bez šance</span>';
@@ -3533,6 +3614,14 @@
               toast('Účet s tímto jménem už existuje.', 'err');
               return;
             }
+            const codeMatches = codeInput
+              ? state.leagues.filter(function (l) { return String(l.code || '').trim().toUpperCase() === codeInput; })
+              : [];
+            if (codeMatches.length > 1) {
+              showAuthError('Kód ligy není jednoznačný. Obrať se na správce ligy.');
+              toast('Kód ligy není jednoznačný.', 'err');
+              return;
+            }
 
             const nowIso = new Date().toISOString();
             state.users.push({
@@ -3545,7 +3634,7 @@
 
             let joinedLeague = null;
             if (codeInput) {
-              joinedLeague = state.leagues.find(function (l) { return String(l.code || '').toUpperCase() === codeInput; });
+              joinedLeague = codeMatches[0] || null;
             } else {
               joinedLeague = state.leagues[0] || null;
             }
@@ -3691,6 +3780,22 @@
         }
         if (act === 'sync-now') {
           if (!getDriveUrl()) { toast('Není nastavena adresa Google Apps Scriptu.', 'info'); return; }
+          if (state.drive.pendingChanges) {
+            btn.disabled = true;
+            saveAllToDrive('SYNC_RETRY', state.session.user).then(function (result) {
+              const ok = result.localSaved && result.driveSaved;
+              toast(
+                ok ? 'Místní změny synchronizovány.' : 'Místní změny stále čekají na potvrzení Google Disku.',
+                ok ? 'ok' : 'err'
+              );
+            }).catch(function (error) {
+              console.error('Opakování synchronizace selhalo:', error);
+              toast('Místní změny se nepodařilo synchronizovat.', 'err');
+            }).then(function () {
+              btn.disabled = false;
+            });
+            return;
+          }
           loadFromDrive(false, false);
           return;
         }
@@ -3752,11 +3857,8 @@
             deleteLeagueBackup = false;
             render();
             syncPromise.then(function (result) {
-              if (!result.localSaved) {
-                toast('Smazání se nepodařilo uložit do místního úložiště.', 'err');
-              } else if (getDriveUrl() && !result.driveSaved) {
-                toast('Liga byla odebrána místně, ale aktualizaci Google Disku se nepodařilo potvrdit.', 'err');
-              } else if (!getDriveUrl()) {
+              if (!result.localSaved || (getDriveUrl() && !result.driveSaved)) return;
+              if (!getDriveUrl()) {
                 toast('Liga byla odebrána místně; Google Disk není nastaven.', 'info');
               } else {
                 toast('Liga ' + targetName + ' smazána a změna synchronizována.');
@@ -3843,8 +3945,11 @@
 
         if (act === 'submit-join-league') {
           const code = (document.getElementById('joinLeagueCode').value || '').trim().toUpperCase();
-          const target = state.leagues.find(function (l) { return String(l.code || '').toUpperCase() === code; });
-          if (!target) { toast('Liga s tímto kódem neexistuje.', 'err'); return; }
+          if (!code) { toast('Zadej kód ligy.', 'err'); return; }
+          const matches = state.leagues.filter(function (l) { return String(l.code || '').trim().toUpperCase() === code; });
+          if (!matches.length) { toast('Liga s tímto kódem neexistuje.', 'err'); return; }
+          if (matches.length > 1) { toast('Kód ligy není jednoznačný. Obrať se na správce.', 'err'); return; }
+          const target = matches[0];
           if (target.members.indexOf(state.session.user) === -1) target.members.push(state.session.user);
           state.session.leagueId = target.id;
           activeModal = null;
@@ -3860,6 +3965,10 @@
           const year = Number(document.getElementById('newLgYear').value) || 2027;
           const code = ((document.getElementById('newLgCode').value || '').trim() || ('MS' + Math.floor(1000 + Math.random() * 9000))).toUpperCase();
           if (!name) { toast('Zadej název ligy.', 'err'); return; }
+          if (state.leagues.some(function (l) { return String(l.code || '').trim().toUpperCase() === code; })) {
+            toast('Tento kód už používá jiná liga.', 'err');
+            return;
+          }
           const id = 'lg_' + Date.now();
           const newLg = {
             id: id,
@@ -4094,6 +4203,7 @@
         if (act === 'confirm-delete-race' && league && isLeagueAdmin(league)) {
           const race = league.races.find(function (r) { return r.id === val; });
           league.races = league.races.filter(function (r) { return r.id !== val; });
+          delete league.tips[val];
           league.races.forEach(function (r, idx) { r.round = idx + 1; });
           pendingDeleteRaceId = null;
           state.session.selectedAdminRaceId = league.races[0] ? league.races[0].id : null;
@@ -4221,16 +4331,30 @@
         // Admin Drive & Export
         if (act === 'save-drive-url') {
           const url = (document.getElementById('admDriveUrl').value || '').trim();
-          safeSet(DRIVE_URL_KEY, url);
+          if (!safeSet(DRIVE_URL_KEY, url)) {
+            toast('Adresu se nepodařilo uložit v tomto zařízení.', 'err');
+            return;
+          }
           toast('Adresa uložena, připojuji...');
           loadFromDrive(false, false);
           return;
         }
         if (act === 'force-push-drive') {
           if (!getDriveUrl()) { toast('Nejdřív zadej a ulož Web App URL.', 'err'); return; }
+          btn.disabled = true;
           saveAllToDrive('MANUAL_BACKUP', state.session.user).then(function (result) {
             const ok = result.localSaved && result.driveSaved;
-            toast(ok ? 'Vše uloženo na Google Disk.' : 'Uložení na Disk se nezdařilo.', ok ? 'ok' : 'err');
+            const message = ok
+              ? 'Vše uloženo na Google Disk.'
+              : state.drive.status === 'unverified'
+                ? 'Google Disk nevrátil potvrzení o uložení.'
+                : 'Uložení na Disk se nezdařilo.';
+            toast(message, ok ? 'ok' : 'err');
+          }).catch(function (error) {
+            console.error('Ruční záloha na Google Disk selhala:', error);
+            toast('Uložení na Disk se nezdařilo.', 'err');
+          }).then(function () {
+            btn.disabled = false;
           });
           return;
         }

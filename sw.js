@@ -53,12 +53,14 @@ self.addEventListener('fetch', function (event) {
         })
         .then(function () { return response; });
     }, function () {
-      return caches.match(request).then(function (cached) {
-        if (cached) return cached;
-        if (request.mode === 'navigate') {
-          return caches.match('./');
-        }
-        return Response.error();
+      return caches.open(CACHE_NAME).then(function (cache) {
+        return cache.match(request).then(function (cached) {
+          if (cached) return cached;
+          if (request.mode === 'navigate') {
+            return cache.match('./');
+          }
+          return Response.error();
+        });
       });
     })
   );
