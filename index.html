@@ -1944,6 +1944,21 @@
 
       let saveQueue = Promise.resolve();
 
+      function withDriveRequestTimeout(request, controller, timeoutMs) {
+        let timer = null;
+        const timeout = new Promise(function (resolve, reject) {
+          timer = setTimeout(function () {
+            if (controller) controller.abort();
+            const error = new Error('Časový limit při čekání na Google Disk.');
+            error.name = 'TimeoutError';
+            reject(error);
+          }, timeoutMs);
+        });
+        return Promise.race([Promise.resolve().then(request), timeout]).finally(function () {
+          if (timer) clearTimeout(timer);
+        });
+      }
+
       function saveAllToDrive(eventAction, actorOverride, extraLeagues) {
         const url = getDriveUrl();
         state.drive.pendingChanges = true;
@@ -1991,51 +2006,44 @@
 
         let ok = false;
         let unverified = false;
-        let pushTimer = null;
+        let requestError = null;
         const pushController = typeof AbortController !== 'undefined' ? new AbortController() : null;
         try {
-          if (pushController) {
-            pushTimer = setTimeout(function () { pushController.abort(); }, 15000);
-          }
-          const resp = await fetch(url, {
-            method: 'POST',
-            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-            body: JSON.stringify(bodyObj),
-            signal: pushController ? pushController.signal : undefined
-          });
-          if (resp.ok) {
+          const result = await withDriveRequestTimeout(async function () {
+            const resp = await fetch(url, {
+              method: 'POST',
+              headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+              body: JSON.stringify(bodyObj),
+              signal: pushController ? pushController.signal : undefined
+            });
+            if (!resp.ok) return { ok: false };
             try {
               const json = await resp.json();
-              ok = Boolean(json && json.ok === true);
+              return { ok: Boolean(json && json.ok === true) };
             } catch (error) {
-              unverified = true;
+              return { ok: false, unverified: true };
             }
-          }
-          if (pushTimer) clearTimeout(pushTimer);
+          }, pushController, 15000);
+          ok = result.ok;
+          unverified = Boolean(result.unverified);
         } catch (err) {
-          if (pushTimer) clearTimeout(pushTimer);
-          if (err && err.name === 'AbortError') {
-            unverified = true;
+          if (err && (err.name === 'AbortError' || err.name === 'TimeoutError')) {
+            requestError = err;
           } else {
-            let fallbackTimer = null;
             const fallbackController = typeof AbortController !== 'undefined' ? new AbortController() : null;
             try {
-              if (fallbackController) {
-                fallbackTimer = setTimeout(function () { fallbackController.abort(); }, 15000);
-              }
-              await fetch(url, {
-                method: 'POST',
-                mode: 'no-cors',
-                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                body: JSON.stringify(bodyObj),
-                signal: fallbackController ? fallbackController.signal : undefined
-              });
+              await withDriveRequestTimeout(function () {
+                return fetch(url, {
+                  method: 'POST',
+                  mode: 'no-cors',
+                  headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                  body: JSON.stringify(bodyObj),
+                  signal: fallbackController ? fallbackController.signal : undefined
+                });
+              }, fallbackController, 15000);
               unverified = true;
-            } catch (e2) {
-              if (e2 && e2.name === 'AbortError') unverified = true;
-              else ok = false;
-            } finally {
-              if (fallbackTimer) clearTimeout(fallbackTimer);
+            } catch (fallbackError) {
+              requestError = fallbackError;
             }
           }
         }
@@ -2044,7 +2052,9 @@
         state.drive.pendingChanges = !ok || localDataRevision !== revisionAtStart;
         state.drive.error = ok ? null : unverified
           ? 'Google Disk nevrátil potvrzení o uložení.'
-          : 'Uložení na Google Disk se nepodařilo.';
+          : requestError
+            ? String(requestError)
+            : 'Uložení na Google Disk se nepodařilo.';
         if (ok) state.drive.lastSyncAt = new Date().toISOString();
         saveLocalOnly();
         updateDrivePillInPlace();
